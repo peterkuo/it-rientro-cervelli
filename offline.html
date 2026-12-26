@@ -1,0 +1,1617 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="IT Impatriati Tax Regime — 2024+ Nuovo Regime Impatriati (50% / 60% minor child, €600k cap, 3-year foreign residency) offline net income estimator for Italy.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="IT Impatriati Tax Regime">
+  <meta property="og:description" content="Estimate Italian net income and 5-year tax savings under Italy's 2024+ Nuovo Regime Impatriati offline.">
+  <title>IT Impatriati Tax Regime</title>
+  <meta name="robots" content="noindex">
+  <style>
+:root {
+  --bg: #f5f3ec;
+  --surface: #fffef9;
+  --ink: #252f28;
+  --muted: #5b665e;
+  --accent: #2f5746;
+  --accent-soft: #e6eee9;
+  --warn: #9a5b13;
+  --warn-soft: #fbf2e1;
+  --danger: #a63429;
+  --danger-soft: #faeae8;
+  --line: #e2e0d5;
+  --soft: #ebe8dd;
+  --radius: 14px;
+  --tap-min: 44px;
+  font: 100%/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+* { box-sizing: border-box }
+
+:root { --top-gap: 40px }
+@supports (height: 1svh) {
+  :root { --top-gap: clamp(40px, 6svh, 72px) }
+}
+@media (max-height: 500px) {
+  :root { --top-gap: 28px }
+}
+
+body {
+  margin: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap)) max(14px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  justify-items: center;
+}
+
+main {
+  width: min(100%, 48rem);
+  min-width: 0;
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.title-row strong {
+  font-size: 1.08rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.region-badge {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--soft);
+  color: var(--muted);
+  border: 1px solid var(--line);
+}
+
+.ver-wrap {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  font-size: 0.82rem;
+  color: var(--muted);
+  user-select: text;
+}
+
+.beta-tag { color: var(--muted); font-weight: 500 }
+.byline { color: var(--muted); opacity: 0.85 }
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+
+button, select, input[type="number"], #offline {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  font: inherit;
+  border: 0;
+  border-radius: 11px;
+  background: var(--soft);
+  color: inherit;
+  padding: 8px 10px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+#language {
+  min-width: max(7.2rem, 110px);
+  max-width: none;
+  white-space: nowrap;
+  font-size: 0.94rem;
+}
+
+button:active { filter: brightness(0.92) }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.hero-card { gap: 10px }
+
+.hero-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.status-pill {
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.status-pill[data-status="cap"] { background: var(--warn-soft); color: var(--warn) }
+.status-pill[data-status="ineligible"] { background: var(--danger-soft); color: var(--danger) }
+
+.hero-metric {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+#netAnnualValue {
+  font-size: clamp(2.1rem, 7vw, 3rem);
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.sub-metric {
+  font-size: 0.92rem;
+  color: var(--muted);
+}
+
+.hero-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  font-size: 0.92rem;
+  flex-wrap: wrap;
+}
+
+.hero-foot > div {
+  display: grid;
+  gap: 2px;
+}
+
+.sub-note {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+#annualSavingsValue {
+  font-size: 1.18rem;
+}
+
+.num { font-variant-numeric: tabular-nums }
+.muted { color: var(--muted); font-size: 0.84rem }
+.accent-text { color: var(--accent) }
+
+.field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.field-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.preset-row {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.pill-sm {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 6px 10px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  border: 1px solid var(--line);
+  background: var(--bg);
+}
+
+.pill-sm[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.stepper {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 6px;
+  align-items: center;
+}
+
+.stepper button {
+  min-width: 52px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  background: var(--soft);
+}
+
+.stepper input[type="number"] {
+  width: 100%;
+  min-width: 0;
+  text-align: center;
+  font-weight: 700;
+  font-size: 1.05rem;
+  font-variant-numeric: tabular-nums;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  cursor: text;
+}
+
+input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent);
+  cursor: pointer;
+  min-height: 36px;
+}
+
+.mode-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.mode-btn, .seg-btn {
+  font-size: 0.84rem;
+  font-weight: 600;
+  padding: 8px 10px;
+  min-height: 46px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  line-height: 1.25;
+  text-align: center;
+}
+
+.mode-btn[aria-pressed="true"], .seg-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.residency-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.split-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  align-items: end;
+}
+
+#regionSelect {
+  width: 100%;
+  min-width: 0;
+  font-size: 0.88rem;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+
+.chart-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.chart-title {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 700;
+}
+
+.legend {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.leg-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.swatch {
+  display: inline-block;
+  width: 12px;
+  height: 3px;
+  border-radius: 2px;
+}
+.swatch-imp { background: var(--accent) }
+.swatch-ord { border-top: 2px dashed #8f8b7d; height: 0 }
+.swatch-cap { width: 2px; height: 11px; background: #9a5b13 }
+
+.svg-wrap {
+  width: 100%;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+
+#curveSvg {
+  display: block;
+  width: 100%;
+  height: auto;
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+
+.inspect-bar {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.breakdown-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.bd-cell {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 8px 10px;
+  display: grid;
+  gap: 2px;
+}
+
+.bd-cell span {
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+
+.bd-cell strong {
+  font-size: 0.92rem;
+}
+
+.action-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.btn-primary {
+  flex: 1 1 10rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-weight: 600;
+  background: var(--accent);
+  color: #fff;
+}
+
+.btn-secondary {
+  flex: 1 1 10rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-weight: 600;
+  background: var(--soft);
+  border: 1px solid var(--line);
+}
+
+.btn-ghost {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  padding: 8px 14px;
+}
+
+.btn-ico {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+
+.disclaimer {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+@media (max-width: 640px) {
+  .split-grid { grid-template-columns: 1fr }
+  .residency-grid { grid-template-columns: 1fr }
+  .breakdown-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+}
+
+/* Help dialog & template update/history/footer rules */
+dialog {
+  color: inherit;
+  width: min(92vw, 31rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 20px;
+}
+dialog::backdrop { background: #262d294d }
+dialog form { display: flex; align-items: center; justify-content: space-between; gap: 10px }
+h2 { margin: 0 }
+h3 { margin: 1rem 0 .25rem; font-size: 1rem }
+p { margin-top: .25rem }
+
+.help-section {
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+#offline { display: block; margin-top: 1rem; text-align: center; text-decoration: none }
+footer { border-top: 1px solid #d3d3c9; margin-top: 1.5rem; padding-top: 1rem; font-size: .92rem }
+.footer-links { display: flex; flex-direction: column; align-items: flex-start; gap: .25rem }
+.footer-links a { min-height: 44px; display: inline-flex; align-items: center }
+footer a, summary { color: var(--accent); cursor: pointer }
+pre { white-space: pre-wrap; overflow-wrap: anywhere }
+
+#update[hidden] { display: none }
+#update { max-width: 100%; padding: 8px 12px; border-radius: 10px; background: var(--soft); overflow-wrap: anywhere; margin-top: 12px }
+#update:disabled { opacity: .6 }
+#updateStatus:not(:empty) { display: block; margin-block: 6px; font-size: .94rem }
+#offline { overflow-wrap: anywhere }
+
+#versions { margin-block: 1rem; border-block: 1px solid var(--line, #d3d3c9); overflow-wrap: anywhere }
+#versions summary { display: list-item; margin: 0; padding-block: 12px; min-height: 46px; font-weight: 600; cursor: pointer }
+#versions[open] { padding-bottom: 10px }
+#versions p { margin: 6px 0 12px; font-size: .94rem; line-height: 1.5 }
+.current-version { font-weight: 600 }
+#pastVersions { list-style: none; padding: 0; margin: 0 }
+#pastVersions li { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line, #d3d3c9); flex-wrap: wrap }
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums }
+#pastVersions time { display: block; font-weight: 400; font-size: .85rem; color: var(--muted) }
+#pastVersions a, #allVersions { display: flex; align-items: center; justify-content: center; font: inherit; color: inherit; background: var(--soft); text-decoration: none; padding: 8px 12px; border-radius: 12px; min-width: 48px; min-height: 44px; text-align: center; touch-action: manipulation }
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100% }
+#pastVersions a { flex: 1 0 auto; min-width: 4rem; max-width: 100%; overflow-wrap: break-word }
+#allVersions { width: 100%; margin-top: 4px; cursor: pointer }
+#versions [hidden] { display: none }
+#versions :focus-visible { outline: 2px solid currentColor; outline-offset: -2px }
+#pastVersions a:active { opacity: .72 }
+
+#toast {
+  position: fixed;
+  inset: auto auto calc(env(safe-area-inset-bottom, 0px) + 18px) 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: .92rem;
+  max-width: min(92vw, 26rem);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+  box-shadow: 0 6px 20px #0003;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .18s ease;
+}
+#toast:popover-open, #toast.show { opacity: 1 }
+#toast.has-action { pointer-events: auto }
+#undoBtn[hidden] { display: none }
+#undoBtn {
+  min-width: auto;
+  min-height: 36px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <strong id="appTitle">IT Impatriati Tax</strong>
+          <span class="region-badge" data-text="regionBadge">IT Only</span>
+        </div>
+        <span class="ver-wrap" dir="ltr">
+          <small id="version"></small>
+          <small class="beta-tag">· Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <div class="top-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <section class="card hero-card" aria-live="polite">
+      <div class="hero-head">
+        <span class="label" data-text="heroLabel">Estimated annual net income</span>
+        <span id="statusPill" class="status-pill" data-status="eligible">50% Exempt · Eligible</span>
+      </div>
+      <div class="hero-metric">
+        <output id="netAnnualValue" dir="ltr">€0</output>
+        <span id="monthlySub" class="sub-metric num"></span>
+      </div>
+      <div class="hero-foot">
+        <div>
+          <span class="muted" data-text="savingsLabel">Annual tax saved vs. ordinary</span>
+          <small id="fiveYearNote" class="sub-note num"></small>
+        </div>
+        <strong id="annualSavingsValue" class="num accent-text" dir="ltr">+€0</strong>
+      </div>
+    </section>
+
+    <section class="card controls-card">
+      <div class="field">
+        <div class="field-head">
+          <label for="grossInput" class="label" data-text="grossLabel">Gross annual income (RAL / Revenue)</label>
+          <div class="preset-row" role="group" aria-label="Gross presets">
+            <button type="button" class="pill-sm" data-preset="60000">€60k</button>
+            <button type="button" class="pill-sm" data-preset="90000">€90k</button>
+            <button type="button" class="pill-sm" data-preset="150000">€150k</button>
+            <button type="button" class="pill-sm" data-preset="300000">€300k</button>
+            <button type="button" class="pill-sm" data-preset="650000">€650k</button>
+          </div>
+        </div>
+        <div class="stepper">
+          <button id="grossDown" type="button" aria-label="−5,000">−5k</button>
+          <input id="grossInput" type="number" inputmode="numeric" min="10000" max="1200000" step="1000" value="85000">
+          <button id="grossUp" type="button" aria-label="+5,000">+5k</button>
+        </div>
+        <input id="grossRange" type="range" min="30000" max="750000" step="1000" value="85000" aria-label="Gross income slider">
+      </div>
+
+      <div class="field">
+        <span class="label" data-text="childLabel">Tax exemption rate</span>
+        <div class="mode-row" role="group">
+          <button type="button" class="mode-btn" data-child="false" data-text="childStandard">50% Exempt (Standard)</button>
+          <button type="button" class="mode-btn" data-child="true" data-text="childMinor">60% Exempt (With minor child)</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="label" data-text="residencyLabel">Prior foreign residency rule</span>
+        <div class="residency-grid" role="group">
+          <button type="button" class="seg-btn" data-res="standard3" data-text="resStandard3">3+ yrs abroad (New employer)</button>
+          <button type="button" class="seg-btn" data-res="group6" data-text="resGroup6">6+ yrs (Same group, new to IT)</button>
+          <button type="button" class="seg-btn" data-res="group7" data-text="resGroup7">7+ yrs (Same group, prior IT)</button>
+          <button type="button" class="seg-btn" data-res="ineligible" data-text="resIneligible">&lt; 3 yrs abroad (Not eligible)</button>
+        </div>
+      </div>
+
+      <div class="split-grid">
+        <div class="field">
+          <span class="label" data-text="workTypeLabel">Contract type</span>
+          <div class="mode-row" role="group">
+            <button type="button" class="mode-btn" data-work="employee" data-text="workEmployee">Employee (Dipendente)</button>
+            <button type="button" class="mode-btn" data-work="freelance" data-text="workFreelance">Self-employed (P.IVA)</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="regionSelect" class="label" data-text="regionLabel">Region (Addizionali)</label>
+          <select id="regionSelect">
+            <option value="lombardy" data-text="regLombardy">Milan / Lombardy (~2.5%)</option>
+            <option value="lazio" data-text="regLazio">Rome / Lazio (~4.2%)</option>
+            <option value="avg" data-text="regAvg">Other / Avg (~2.2%)</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <section class="card chart-card">
+      <div class="chart-head">
+        <h2 class="chart-title" data-text="chartTitle">Net Income Curve (€30k–€750k)</h2>
+        <div class="legend" dir="ltr">
+          <span class="leg-item"><i class="swatch swatch-imp"></i><span data-text="chartLegendImp">Impatriati</span></span>
+          <span class="leg-item"><i class="swatch swatch-ord"></i><span data-text="chartLegendOrd">Ordinary</span></span>
+          <span class="leg-item"><i class="swatch swatch-cap"></i><span data-text="chartLegendCap">€600k cap</span></span>
+        </div>
+      </div>
+
+      <div class="svg-wrap">
+        <svg id="curveSvg" viewBox="0 0 640 242" role="img" aria-label="Impatriati vs ordinary net income comparison chart"></svg>
+      </div>
+
+      <div class="inspect-bar">
+        <label for="inspectGross" class="label" data-text="inspectLabel">Inspect gross level</label>
+        <strong id="inspectVal" class="num" dir="ltr">€85,000</strong>
+      </div>
+      <input id="inspectGross" type="range" min="30000" max="750000" step="10000" value="85000">
+
+      <div class="breakdown-grid">
+        <div class="bd-cell">
+          <span data-text="breakdownGross">Gross income</span>
+          <strong id="bdGross" class="num" dir="ltr">€0</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="breakdownInps">INPS contrib.</span>
+          <strong id="bdInps" class="num" dir="ltr">€0</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="breakdownTax">IRPEF + Local</span>
+          <strong id="bdTax" class="num" dir="ltr">€0</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="breakdownSavings">Tax saved / yr</span>
+          <strong id="bdSavings" class="num accent-text" dir="ltr">€0</strong>
+        </div>
+      </div>
+
+      <div class="action-row">
+        <button id="share" type="button" class="btn-primary">
+          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>
+          <span data-text="shareBtn">Share result</span>
+        </button>
+        <button id="copySummary" type="button" class="btn-secondary">
+          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span data-text="copySummary">Copy summary</span>
+        </button>
+        <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
+      </div>
+      <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+    </section>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help &amp; Rules</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <section class="help-section">
+      <h3 data-text="rulesHeading">2024+ Nuovo Regime Impatriati Rules</h3>
+      <p data-text="rulesBody"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="constantsHeading">2025–2026 Tax &amp; INPS Constants</h3>
+      <p data-text="constantsBody"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="regionHeading">Applicable Region (Italy / IT) &amp; Disclaimer</h3>
+      <p data-text="regionNotice"></p>
+    </section>
+
+    <p data-text="fixedVersion"></p>
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=it-rientro-cervelli&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
+  </div>
+<script>
+const RELEASE = 'v001';
+</script>
+<script>
+'use strict';
+
+// (A)-class Italy-specific app: UI supports native Italian (it) + English (en) only.
+// Unsupported primary browser languages fall back to English per webapp-kit/languages.md.
+const messages = {
+  "en": {
+    "name": "English",
+    "appTitle": "IT Impatriati Tax",
+    "regionBadge": "IT Only",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help & Rules",
+    "close": "Close",
+    "heroLabel": "Estimated annual net income",
+    "monthlyFormat": "€{mo} / mo (12m) · Eff. tax & INPS {rate}%",
+    "savingsLabel": "Annual tax saved vs. ordinary",
+    "fiveYearNote": "5-yr est. savings: +€{total}",
+    "statusEligible50": "50% Exempt · Eligible",
+    "statusEligible60": "60% Exempt · Minor Child",
+    "statusCapPartial": "Cap €600k+ · Partial",
+    "statusIneligible": "Ineligible · Ordinary Tax",
+    "grossLabel": "Gross annual income (RAL / Revenue)",
+    "childLabel": "Tax exemption rate",
+    "childStandard": "50% Exempt (Standard)",
+    "childMinor": "60% Exempt (With minor child)",
+    "residencyLabel": "Prior foreign residency rule",
+    "resStandard3": "3+ yrs abroad (New employer)",
+    "resGroup6": "6+ yrs (Same group, new to IT)",
+    "resGroup7": "7+ yrs (Same group, prior IT)",
+    "resIneligible": "< 3 yrs abroad (Not eligible)",
+    "workTypeLabel": "Contract type",
+    "workEmployee": "Employee (Dipendente)",
+    "workFreelance": "Self-employed (P.IVA)",
+    "regionLabel": "Region (Addizionali)",
+    "regLombardy": "Milan / Lombardy (~2.5%)",
+    "regLazio": "Rome / Lazio (~4.2%)",
+    "regAvg": "Other / Avg (~2.2%)",
+    "chartTitle": "Net Income Curve (€30k–€750k)",
+    "chartLegendImp": "Impatriati net",
+    "chartLegendOrd": "Ordinary net",
+    "chartLegendCap": "€600k cap",
+    "inspectLabel": "Inspect gross level",
+    "breakdownGross": "Gross income",
+    "breakdownInps": "INPS contrib.",
+    "breakdownTax": "IRPEF + Local",
+    "breakdownSavings": "Tax saved / yr",
+    "shareBtn": "Share result",
+    "copySummary": "Copy summary",
+    "reset": "Reset",
+    "shared": "Result shared.",
+    "copied": "Summary copied to clipboard.",
+    "copyFallback": "Copy failed. Please select and copy from screen.",
+    "resetDone": "Inputs reset.",
+    "undo": "Undo",
+    "disclaimerShort": "Local estimate only (Italy 2025–2026 D.Lgs. 209/2023 model). Not official tax, legal, or financial advice.",
+    "rulesHeading": "2024+ Nuovo Regime Impatriati Rules",
+    "rulesBody": "Under D.Lgs. 209/2023 (Art. 5), eligible workers moving tax residency to Italy receive a 50% IRPEF exemption for 5 tax years (60% with at least one minor child), up to a €600,000 annual income cap. Requires 3 prior tax years abroad (6 years if working for the same corporate group; 7 years if previously employed in Italy by that group) and a 4-year Italian tax-residency commitment.",
+    "constantsHeading": "2025–2026 Tax & INPS Constants",
+    "constantsBody": "Models 2025–2026 3-bracket IRPEF (23% ≤€28k, 35% €28k–€50k, 43% >€50k), Art. 13 TUIR work deductions on the reduced taxable base, regional/municipal addizionali, and full-gross INPS (9.19%/10.19% employee or 26.07% Gestione Separata, capped at the €120,607 post-1995 massimale). Note: Regime Forfettario cannot be combined with Impatriati.",
+    "regionHeading": "Applicable Region (Italy / IT) & Disclaimer",
+    "regionNotice": "Strictly built for Italy (IT) under D.Lgs. 209/2023. Pre-1996 INPS contributors have no contribution ceiling, and 2024 movers who bought an Italian home by 31 Dec 2023 may qualify for a +3-year transitional extension. Always verify your situation with an Italian Dottore Commercialista.",
+    "moreApps": "More apps by TaiOne ↗",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "feedback": "Report issue / suggestion / wish",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online.",
+    "shareTitle": "IT Impatriati Tax Estimate",
+    "summaryTemplate": "IT Impatriati Tax Regime ({rateLabel})\nGross RAL: €{gross} · {workLabel} · {regionLabel}\nEst. Net: €{net}/yr (€{mo}/mo)\nTax saved vs. ordinary: +€{saved}/yr (+€{saved5y} over 5 yrs)\n(Local estimate · Italy D.Lgs. 209/2023)"
+  },
+  "it": {
+    "name": "Italiano",
+    "appTitle": "Regime Impatriati IT",
+    "regionBadge": "Solo IT",
+    "language": "Lingua",
+    "auto": "Automatica",
+    "help": "Guida e Regole",
+    "close": "Chiudi",
+    "heroLabel": "Netto annuo stimato",
+    "monthlyFormat": "€{mo} / mese (12m) · Pressione fisc. e INPS {rate}%",
+    "savingsLabel": "Risparmio annuo vs. ordinario",
+    "fiveYearNote": "Risparmio stimato 5 anni: +€{total}",
+    "statusEligible50": "Esenzione 50% · Idoneo",
+    "statusEligible60": "Esenzione 60% · Figlio minore",
+    "statusCapPartial": "Oltre tetto €600k · Parziale",
+    "statusIneligible": "Non idoneo · Regime ordinario",
+    "grossLabel": "Reddito lordo annuo (RAL / Compensi)",
+    "childLabel": "Aliquota di esenzione",
+    "childStandard": "50% Esente (Standard)",
+    "childMinor": "60% Esente (Con figlio minore)",
+    "residencyLabel": "Residenza estera pregressa",
+    "resStandard3": "3+ anni estero (Nuovo datore)",
+    "resGroup6": "6+ anni (Stesso gruppo, nuovo IT)",
+    "resGroup7": "7+ anni (Stesso gruppo, ex IT)",
+    "resIneligible": "< 3 anni estero (Non idoneo)",
+    "workTypeLabel": "Tipologia reddito",
+    "workEmployee": "Dipendente",
+    "workFreelance": "Autonomo (P.IVA ordinario)",
+    "regionLabel": "Regione (Addizionali)",
+    "regLombardy": "Milano / Lombardia (~2,5%)",
+    "regLazio": "Roma / Lazio (~4,2%)",
+    "regAvg": "Altre / Media (~2,2%)",
+    "chartTitle": "Curva del netto (€30k–€750k)",
+    "chartLegendImp": "Netto Impatriati",
+    "chartLegendOrd": "Netto ordinario",
+    "chartLegendCap": "Tetto €600k",
+    "inspectLabel": "Ispeziona lordo annuo",
+    "breakdownGross": "Lordo annuo",
+    "breakdownInps": "Contributi INPS",
+    "breakdownTax": "IRPEF + Addiz.",
+    "breakdownSavings": "Risparmio / anno",
+    "shareBtn": "Condividi stima",
+    "copySummary": "Copia riepilogo",
+    "reset": "Ripristina",
+    "shared": "Riepilogo condiviso.",
+    "copied": "Riepilogo copiato negli appunti.",
+    "copyFallback": "Copia non riuscita. Seleziona e copia dallo schermo.",
+    "resetDone": "Valori ripristinati.",
+    "undo": "Annulla",
+    "disclaimerShort": "Solo stima locale (modello Italia 2025–2026 D.Lgs. 209/2023). Non costituisce consulenza fiscale o legale ufficiale.",
+    "rulesHeading": "Nuovo Regime Impatriati 2024+",
+    "rulesBody": "Ai sensi del D.Lgs. 209/2023 (art. 5), chi trasferisce la residenza fiscale in Italia beneficia di un’esenzione IRPEF del 50% per 5 anni (60% con almeno un figlio minore), fino al tetto annuo di €600.000. Richiede almeno 3 periodi d’imposta esteri (6 anni nello stesso gruppo aziendale, 7 se già impiegato in Italia dallo stesso gruppo) e impegno di permanenza di 4 anni.",
+    "constantsHeading": "Aliquote IRPEF e INPS 2025–2026",
+    "constantsBody": "Applica gli scaglioni IRPEF 2025–2026 (23% ≤€28k, 35% €28k–€50k, 43% >€50k), detrazioni art. 13 TUIR sull’imponibile ridotto, addizionali regionali/comunali e contributi INPS sul 100% del lordo (9,19%/10,19% dipendente o 26,07% Gestione Separata fino al massimale post-1995 di €120.607). Nota: incompatibile con il regime forfettario.",
+    "regionHeading": "Ambito Italia (IT) e Avvertenze",
+    "regionNotice": "Strumento dedicato esclusivamente alla normativa fiscale italiana (IT). I lavoratori ante-1996 non hanno massimale INPS; chi ha trasferito la residenza nel 2024 con immobile acquistato entro il 31/12/2023 può accedere a +3 anni transitori. Verifica sempre con un Dottore Commercialista.",
+    "moreApps": "Altre app di TaiOne ↗",
+    "pastTitle": "Versioni precedenti",
+    "pastCurrent": "Versione attuale",
+    "pastHint": "Apri una versione fissa in una nuova scheda con impostazioni separate o scarica il file HTML. La tua app attuale non cambia.",
+    "openPast": "Apri",
+    "savePast": "Scarica",
+    "pastAll": "Mostra tutte le versioni",
+    "pastLoading": "Caricamento…",
+    "pastEmpty": "Nessuna versione precedente disponibile.",
+    "pastUnavailable": "Connettiti a Internet e riapri la cronologia per riprovare.",
+    "installApple": "In Safari tocca Condividi → Aggiungi alla schermata Home → Aggiungi.",
+    "installAndroid": "In Chrome apri il menu ⋮ e scegli Installa o Aggiungi a schermata Home.",
+    "download": "Scarica HTML offline",
+    "browserUpdates": "Il browser verifica gli aggiornamenti all’apertura della pagina.",
+    "updates": "Per aggiornare l’app installata, premi “Verifica e installa aggiornamenti”. La nuova versione si applica al prossimo avvio.",
+    "downloadHelp": "Salva la versione attuale come file HTML offline. Non aggiorna l’app installata: riscaricala per ottenere le nuove versioni.",
+    "fixedVersion": "Il file HTML non si aggiorna mai automaticamente, nemmeno online. Scaricalo di nuovo per una versione più recente.",
+    "author": "TaiOne richiama Taiwan. Se questi piccoli strumenti ti semplificano la giornata, spero avvicinino un po’ Taiwan al tuo cuore.",
+    "feedback": "Segnala problema / suggerimento / richiesta",
+    "checkUpdate": "Verifica e installa aggiornamenti",
+    "checking": "Verifica in corso…",
+    "latest": "App già aggiornata.",
+    "updated": "Aggiornamento salvato. Verrà applicato al prossimo avvio.",
+    "updateFailed": "Aggiornamento non riuscito. Riprova online.",
+    "shareTitle": "Stima Regime Impatriati IT",
+    "summaryTemplate": "Regime Impatriati Italia ({rateLabel})\nLordo annuo: €{gross} · {workLabel} · {regionLabel}\nNetto stimato: €{net}/anno (€{mo}/mese)\nRisparmio vs ordinario: +€{saved}/anno (+€{saved5y} in 5 anni)\n(Stima locale · Italia D.Lgs. 209/2023)"
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base] = String(tag).toLowerCase().replaceAll('_', '-').split('-');
+  if (Object.hasOwn(messages, base)) return base;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+// 2024+ Nuovo Regime Impatriati (D.Lgs. 209/2023 Art. 5, valid 2025-2026) net income estimator.
+// All monetary values are in EUR internally.
+const IMPATRIATI_CAP_EUR = 600000;
+const INPS_CEILING_EUR = 120607; // Post-1995 massimale contributivo (2025 reference)
+const INPS_EMP_TIER1_EUR = 55448; // 1% IVS additional rate threshold (2025 reference)
+const CHART_MIN_EUR = 30000;
+const CHART_MAX_EUR = 750000;
+const CHART_STEP_EUR = 10000;
+const GROSS_PRESETS = [60000, 90000, 150000, 300000, 650000];
+
+const REGION_RATES = Object.freeze({
+  lombardy: 0.025, // Milan / Lombardy ~1.7% reg + ~0.8% mun
+  lazio: 0.042,    // Rome / Lazio ~3.3% reg + ~0.9% mun
+  avg: 0.022       // Typical mid-rate municipality
+});
+
+const RESIDENCY_MODES = Object.freeze(['standard3', 'group6', 'group7', 'ineligible']);
+const WORK_TYPES = Object.freeze(['employee', 'freelance']);
+
+function clampNumber(val, min, max, fallback) {
+  const n = Number(val);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.min(max, Math.max(min, n));
+}
+
+function normalizeConfig(input = {}) {
+  const grossEur = Math.round(clampNumber(input.grossEur, 10000, 1200000, 85000));
+  const workType = WORK_TYPES.includes(input.workType) ? input.workType : 'employee';
+  const hasMinorChild = Boolean(input.hasMinorChild);
+  const residencyStatus = RESIDENCY_MODES.includes(input.residencyStatus) ? input.residencyStatus : 'standard3';
+  const region = Object.hasOwn(REGION_RATES, input.region) ? input.region : 'lombardy';
+  const inspectGross = Math.round(clampNumber(input.inspectGross, CHART_MIN_EUR, CHART_MAX_EUR, Math.min(CHART_MAX_EUR, Math.max(CHART_MIN_EUR, grossEur))));
+  return { grossEur, workType, hasMinorChild, residencyStatus, region, inspectGross };
+}
+
+// Compute mandatory employee / Gestione Separata INPS contributions (always on 100% gross, not exempted).
+function calculateInps(gross, workType) {
+  const g = Math.max(0, gross);
+  if (workType === 'freelance') {
+    // Gestione Separata (2025 rate ~26.07% up to €120,607 cap)
+    return Math.round(Math.min(g, INPS_CEILING_EUR) * 0.2607);
+  }
+  // Standard private-sector Dipendente: 9.19% up to €55,448 + 10.19% up to €120,607 cap
+  const capped = Math.min(g, INPS_CEILING_EUR);
+  const tier1 = Math.min(capped, INPS_EMP_TIER1_EUR);
+  const tier2 = Math.max(0, capped - INPS_EMP_TIER1_EUR);
+  return Math.round(tier1 * 0.0919 + tier2 * 0.1019);
+}
+
+// 2025-2026 permanent 3-bracket IRPEF (23% / 35% / 43%)
+function grossIrpef(taxableIncome) {
+  const r = Math.max(0, taxableIncome);
+  if (r <= 28000) return r * 0.23;
+  if (r <= 50000) return 28000 * 0.23 + (r - 28000) * 0.35;
+  return 28000 * 0.23 + 22000 * 0.35 + (r - 50000) * 0.43;
+}
+
+// Standard Art. 13 TUIR tax deduction computed on post-exemption taxable income.
+function art13Deduction(taxableIncome, workType) {
+  const r = Math.max(0, taxableIncome);
+  if (r <= 0) return 0;
+  if (workType === 'freelance') {
+    if (r <= 5500) return 1265;
+    if (r <= 28000) return 500 + 765 * (28000 - r) / 22500;
+    if (r <= 50000) return 500 * (50000 - r) / 22000;
+    return 0;
+  }
+  if (r <= 15000) return 1955;
+  if (r <= 28000) return 1910 + 1190 * (28000 - r) / 13000;
+  if (r <= 50000) return 1910 * (50000 - r) / 22000;
+  return 0;
+}
+
+function computeTaxScenario(gross, inps, taxableIncome, workType, regionRate) {
+  const irpefBeforeDed = grossIrpef(taxableIncome);
+  const detrazione = art13Deduction(taxableIncome, workType);
+  const irpef = Math.max(0, Math.round(irpefBeforeDed - detrazione));
+  const addizionali = irpef > 0 ? Math.round(taxableIncome * regionRate) : 0;
+  const totalTax = irpef + addizionali;
+  const totalDeduction = inps + totalTax;
+  const netAnnual = Math.max(0, Math.round(gross - totalDeduction));
+  const netMonthly = Math.round(netAnnual / 12);
+  const effectiveRate = gross > 0 ? (totalDeduction / gross) * 100 : 0;
+  return {
+    gross,
+    inps,
+    taxableIncome: Math.round(taxableIncome),
+    irpef,
+    addizionali,
+    totalTax,
+    totalDeduction,
+    netAnnual,
+    netMonthly,
+    effectiveRate
+  };
+}
+
+function evaluateImpatriati(grossInput, options = {}) {
+  const cfg = normalizeConfig({ ...options, grossEur: grossInput });
+  const gross = cfg.grossEur;
+  const inps = calculateInps(gross, cfg.workType);
+  const netOfInps = Math.max(0, gross - inps);
+  const regionRate = REGION_RATES[cfg.region];
+
+  const eligible = cfg.residencyStatus !== 'ineligible';
+  const exemptRate = eligible ? (cfg.hasMinorChild ? 0.60 : 0.50) : 0;
+
+  const eligibleBase = Math.min(netOfInps, IMPATRIATI_CAP_EUR);
+  const excessBase = Math.max(0, netOfInps - IMPATRIATI_CAP_EUR);
+  const exemptAmount = Math.round(eligibleBase * exemptRate);
+  const impatriatiTaxable = eligibleBase * (1 - exemptRate) + excessBase;
+
+  const impatriati = computeTaxScenario(gross, inps, impatriatiTaxable, cfg.workType, regionRate);
+  const ordinary = computeTaxScenario(gross, inps, netOfInps, cfg.workType, regionRate);
+
+  const annualSavings = Math.max(0, impatriati.netAnnual - ordinary.netAnnual);
+  const fiveYearSavings = annualSavings * 5;
+  const capExceeded = netOfInps > IMPATRIATI_CAP_EUR;
+
+  return {
+    config: cfg,
+    eligible,
+    exemptRate,
+    exemptAmount,
+    capExceeded,
+    excessBase: Math.round(excessBase),
+    impatriati,
+    ordinary,
+    annualSavings,
+    fiveYearSavings
+  };
+}
+
+function computeComparisonCurve(options = {}) {
+  const cfg = normalizeConfig(options);
+  const points = [];
+  for (let g = CHART_MIN_EUR; g <= CHART_MAX_EUR; g += CHART_STEP_EUR) {
+    const ev = evaluateImpatriati(g, cfg);
+    points.push({
+      gross: g,
+      impatriatiNet: ev.impatriati.netAnnual,
+      ordinaryNet: ev.ordinary.netAnnual,
+      savings: ev.annualSavings
+    });
+  }
+  return {
+    points,
+    capGross: IMPATRIATI_CAP_EUR
+  };
+}
+
+if (typeof module !== 'undefined') {
+  module.exports = {
+    IMPATRIATI_CAP_EUR,
+    INPS_CEILING_EUR,
+    CHART_MIN_EUR,
+    CHART_MAX_EUR,
+    GROSS_PRESETS,
+    REGION_RATES,
+    normalizeConfig,
+    calculateInps,
+    evaluateImpatriati,
+    computeComparisonCurve
+  };
+}
+</script>
+<script>
+'use strict';
+
+const el = id => document.getElementById(id);
+const storageKey = 'it-rientro-cervelli.language';
+const stateKey = 'it-rientro-cervelli.state.v1';
+const language = el('language');
+const dialog = document.querySelector('dialog');
+const toast = el('toast');
+const toastText = el('toastText');
+const undoBtn = el('undoBtn');
+
+const DEFAULT_STATE = Object.freeze({
+  schemaVersion: 1,
+  grossEur: 85000,
+  workType: 'employee',
+  hasMinorChild: false,
+  residencyStatus: 'standard3',
+  region: 'lombardy',
+  inspectGross: 85000
+});
+
+let state = loadState();
+let lastUndoSnapshot = null;
+let toastTimer = 0;
+
+function showToast(message, options = {}) {
+  if (!toast || !toastText) return;
+  const durationMs = options.durationMs ?? 1800;
+  clearTimeout(toastTimer);
+  toastText.textContent = String(message ?? '');
+  if (options.canUndo && undoBtn) {
+    undoBtn.hidden = false;
+    toast.classList.add('has-action');
+  } else if (undoBtn) {
+    undoBtn.hidden = true;
+    toast.classList.remove('has-action');
+  }
+  if (typeof toast.showPopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    try { toast.showPopover(); } catch {}
+  }
+  toast.classList.add('show');
+  toastTimer = setTimeout(() => {
+    toast.classList.remove('show', 'has-action');
+    if (undoBtn) undoBtn.hidden = true;
+    if (typeof toast.hidePopover === 'function') {
+      try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    }
+  }, durationMs);
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(stateKey);
+    if (!raw) return normalizeConfig(DEFAULT_STATE);
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return normalizeConfig(DEFAULT_STATE);
+    return normalizeConfig(parsed);
+  } catch {
+    return normalizeConfig(DEFAULT_STATE);
+  }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(stateKey, JSON.stringify({ ...state, schemaVersion: 1 }));
+  } catch {
+    // Ignore storage quota or private mode restrictions cleanly.
+  }
+}
+
+let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+try { choice ||= matchLanguage(localStorage.getItem(storageKey)); } catch {}
+el('version').textContent = RELEASE;
+language.add(new Option('', 'auto'));
+for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name, code));
+
+function currentLang() {
+  return choice || detectLanguage(navigator.languages, navigator.language);
+}
+
+function formatEur(amount) {
+  return '€' + Math.round(amount).toLocaleString('en-US');
+}
+
+function formatShortK(amount) {
+  return '€' + Math.round(amount / 1000) + 'k';
+}
+
+function translate() {
+  const code = currentLang();
+  const t = messages[code];
+  document.documentElement.lang = code;
+  document.documentElement.dir = 'ltr';
+  document.title = t.appTitle;
+  el('appTitle').textContent = t.appTitle;
+  language.options[0].textContent = t.auto;
+  language.value = choice || 'auto';
+  for (const id of ['language', 'help', 'close']) {
+    const node = el(id);
+    if (node) node.setAttribute('aria-label', t[id]);
+  }
+  for (const node of document.querySelectorAll('[data-text]')) {
+    const key = node.dataset.text;
+    if (Object.hasOwn(t, key)) node.textContent = t[key];
+  }
+  const fb = el('feedback');
+  if (fb) {
+    const ver = typeof RELEASE === 'string' ? RELEASE : '';
+    const params = new URLSearchParams({ app: 'it-rientro-cervelli', v: ver, lang: code });
+    fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
+  }
+  render();
+}
+
+language.onchange = () => {
+  choice = matchLanguage(language.value);
+  try {
+    if (choice) localStorage.setItem(storageKey, choice);
+    else localStorage.removeItem(storageKey);
+  } catch {}
+  if (location.protocol !== 'file:') {
+    const url = new URL(location.href);
+    url.searchParams.delete('lang');
+    history.replaceState(null, '', url);
+  }
+  translate();
+};
+
+window.addEventListener('languagechange', () => { if (!choice) translate(); });
+el('help').onclick = () => dialog.showModal();
+
+function svgEl(tag, attrs = {}, text = '') {
+  const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
+  if (text) node.textContent = text;
+  return node;
+}
+
+function renderChart(curve) {
+  const svg = el('curveSvg');
+  if (!svg) return;
+  const W = 640;
+  const H = 242;
+  const pad = { top: 28, right: 20, bottom: 28, left: 56 };
+  const plotW = W - pad.left - pad.right;
+  const plotH = H - pad.top - pad.bottom;
+
+  const minG = CHART_MIN_EUR;
+  const maxG = CHART_MAX_EUR;
+  const maxN = Math.max(550000, ...curve.points.map(p => p.impatriatiNet));
+
+  const xOf = g => pad.left + ((Math.min(maxG, Math.max(minG, g)) - minG) / (maxG - minG)) * plotW;
+  const yOf = n => pad.top + (1 - Math.min(maxN, Math.max(0, n)) / maxN) * plotH;
+
+  const nodes = [];
+
+  // Horizontal gridlines
+  for (let val = 100000; val <= maxN; val += 100000) {
+    const y = yOf(val);
+    nodes.push(svgEl('line', {
+      x1: pad.left, y1: y, x2: W - pad.right, y2: y,
+      stroke: '#e2e0d5', 'stroke-width': 1
+    }));
+    nodes.push(svgEl('text', {
+      x: pad.left - 8, y: y + 4,
+      'text-anchor': 'end', fill: '#5b665e', 'font-size': 11
+    }, formatShortK(val)));
+  }
+
+  // X-axis labels
+  for (const val of [50000, 150000, 300000, 450000, 600000, 750000]) {
+    const x = xOf(val);
+    nodes.push(svgEl('text', {
+      x, y: H - 8, 'text-anchor': 'middle', fill: '#5b665e', 'font-size': 11
+    }, formatShortK(val)));
+  }
+
+  // €600k statutory cap marker
+  const capX = xOf(IMPATRIATI_CAP_EUR);
+  nodes.push(svgEl('line', {
+    x1: capX, y1: pad.top, x2: capX, y2: H - pad.bottom,
+    stroke: '#9a5b13', 'stroke-width': 1.5, 'stroke-dasharray': '4 3'
+  }));
+  nodes.push(svgEl('text', {
+    x: capX - 4, y: 16, 'text-anchor': 'end', fill: '#9a5b13', 'font-size': 11, 'font-weight': 700
+  }, '€600k cap'));
+
+  // Ordinary net dashed line
+  const ordPts = curve.points.map(p => `${xOf(p.gross).toFixed(1)},${yOf(p.ordinaryNet).toFixed(1)}`).join(' ');
+  nodes.push(svgEl('polyline', {
+    fill: 'none', stroke: '#8f8b7d', 'stroke-width': 2, 'stroke-dasharray': '5 4',
+    'stroke-linejoin': 'round', points: ordPts
+  }));
+
+  // Impatriati net solid line
+  const impPts = curve.points.map(p => `${xOf(p.gross).toFixed(1)},${yOf(p.impatriatiNet).toFixed(1)}`).join(' ');
+  nodes.push(svgEl('polyline', {
+    fill: 'none', stroke: '#2f5746', 'stroke-width': 2.6,
+    'stroke-linejoin': 'round', points: impPts
+  }));
+
+  // Inspected point crosshair + ring
+  const insp = evaluateImpatriati(state.inspectGross, state);
+  const ix = xOf(insp.impatriati.gross);
+  const iy = yOf(insp.impatriati.netAnnual);
+  nodes.push(svgEl('line', {
+    x1: ix, y1: pad.top, x2: ix, y2: H - pad.bottom,
+    stroke: '#252f28', 'stroke-width': 1, 'stroke-opacity': 0.35
+  }));
+  nodes.push(svgEl('circle', {
+    cx: ix, cy: iy, r: 6,
+    fill: '#fffef9', stroke: '#252f28', 'stroke-width': 2.5
+  }));
+
+  // Active user gross dot
+  if (state.grossEur >= minG && state.grossEur <= maxG) {
+    const cur = evaluateImpatriati(state.grossEur, state);
+    const cx = xOf(state.grossEur);
+    const cy = yOf(cur.impatriati.netAnnual);
+    nodes.push(svgEl('circle', {
+      cx, cy, r: 5,
+      fill: cur.eligible ? '#2f5746' : '#a63429',
+      stroke: '#fffef9', 'stroke-width': 1.8
+    }));
+  }
+
+  svg.replaceChildren(...nodes);
+}
+
+function buildSummaryText() {
+  const code = currentLang();
+  const t = messages[code];
+  const res = evaluateImpatriati(state.grossEur, state);
+  const rateLabel = !res.eligible ? '0% (' + t.resIneligible + ')'
+    : state.hasMinorChild ? '60%' : '50%';
+  const workLabel = state.workType === 'freelance' ? t.workFreelance : t.workEmployee;
+  const regMap = { lombardy: t.regLombardy, lazio: t.regLazio, avg: t.regAvg };
+  return t.summaryTemplate
+    .replace('{rateLabel}', rateLabel)
+    .replace('{gross}', Math.round(res.impatriati.gross).toLocaleString('en-US'))
+    .replace('{workLabel}', workLabel)
+    .replace('{regionLabel}', regMap[state.region])
+    .replace('{net}', Math.round(res.impatriati.netAnnual).toLocaleString('en-US'))
+    .replace('{mo}', Math.round(res.impatriati.netMonthly).toLocaleString('en-US'))
+    .replace('{saved}', Math.round(res.annualSavings).toLocaleString('en-US'))
+    .replace('{saved5y}', Math.round(res.fiveYearSavings).toLocaleString('en-US'));
+}
+
+function render() {
+  const code = currentLang();
+  const t = messages[code];
+  const res = evaluateImpatriati(state.grossEur, state);
+  state = res.config;
+
+  // Status pill
+  const pill = el('statusPill');
+  if (!res.eligible) {
+    pill.dataset.status = 'ineligible';
+    pill.textContent = t.statusIneligible;
+  } else if (res.capExceeded) {
+    pill.dataset.status = 'cap';
+    pill.textContent = t.statusCapPartial;
+  } else if (state.hasMinorChild) {
+    pill.dataset.status = 'eligible';
+    pill.textContent = t.statusEligible60;
+  } else {
+    pill.dataset.status = 'eligible';
+    pill.textContent = t.statusEligible50;
+  }
+
+  // Hero numbers
+  el('netAnnualValue').textContent = formatEur(res.impatriati.netAnnual);
+  el('monthlySub').textContent = t.monthlyFormat
+    .replace('{mo}', Math.round(res.impatriati.netMonthly).toLocaleString('en-US'))
+    .replace('{rate}', res.impatriati.effectiveRate.toFixed(1));
+  el('annualSavingsValue').textContent = '+' + formatEur(res.annualSavings);
+  el('fiveYearNote').textContent = t.fiveYearNote
+    .replace('{total}', Math.round(res.fiveYearSavings).toLocaleString('en-US'));
+
+  // Controls state
+  for (const btn of document.querySelectorAll('[data-preset]')) {
+    btn.setAttribute('aria-pressed', String(Number(btn.dataset.preset) === state.grossEur));
+  }
+  for (const btn of document.querySelectorAll('[data-child]')) {
+    btn.setAttribute('aria-pressed', String((btn.dataset.child === 'true') === state.hasMinorChild));
+  }
+  for (const btn of document.querySelectorAll('[data-res]')) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.res === state.residencyStatus));
+  }
+  for (const btn of document.querySelectorAll('[data-work]')) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.work === state.workType));
+  }
+  el('regionSelect').value = state.region;
+
+  const grossInput = el('grossInput');
+  if (document.activeElement !== grossInput) grossInput.value = String(state.grossEur);
+  el('grossRange').value = String(Math.min(CHART_MAX_EUR, Math.max(CHART_MIN_EUR, state.grossEur)));
+
+  // Inspector & breakdown
+  const inspGross = Math.round(state.inspectGross / 10000) * 10000;
+  el('inspectGross').value = String(inspGross);
+  el('inspectVal').textContent = formatEur(inspGross);
+
+  const insp = evaluateImpatriati(inspGross, state);
+  el('bdGross').textContent = formatEur(insp.impatriati.gross);
+  el('bdInps').textContent = '−' + formatEur(insp.impatriati.inps);
+  el('bdTax').textContent = '−' + formatEur(insp.impatriati.totalTax);
+  el('bdSavings').textContent = '+' + formatEur(insp.annualSavings);
+
+  renderChart(computeComparisonCurve(state));
+}
+
+// Event wiring
+function setGross(next) {
+  const clamped = Math.round(Math.min(1200000, Math.max(10000, Number(next) || 85000)));
+  const insp = Math.min(CHART_MAX_EUR, Math.max(CHART_MIN_EUR, Math.round(clamped / 10000) * 10000));
+  state = normalizeConfig({ ...state, grossEur: clamped, inspectGross: insp });
+  saveState();
+  render();
+}
+
+for (const btn of document.querySelectorAll('[data-preset]')) {
+  btn.onclick = () => setGross(Number(btn.dataset.preset));
+}
+
+el('grossDown').onclick = () => setGross(state.grossEur - 5000);
+el('grossUp').onclick = () => setGross(state.grossEur + 5000);
+el('grossInput').oninput = () => {
+  const v = Number(el('grossInput').value);
+  if (Number.isFinite(v) && v >= 10000) setGross(v);
+};
+el('grossInput').onblur = () => { el('grossInput').value = String(state.grossEur); };
+el('grossRange').oninput = () => setGross(Number(el('grossRange').value));
+
+for (const btn of document.querySelectorAll('[data-child]')) {
+  btn.onclick = () => {
+    state = normalizeConfig({ ...state, hasMinorChild: btn.dataset.child === 'true' });
+    saveState();
+    render();
+  };
+}
+
+for (const btn of document.querySelectorAll('[data-res]')) {
+  btn.onclick = () => {
+    state = normalizeConfig({ ...state, residencyStatus: btn.dataset.res });
+    saveState();
+    render();
+  };
+}
+
+for (const btn of document.querySelectorAll('[data-work]')) {
+  btn.onclick = () => {
+    state = normalizeConfig({ ...state, workType: btn.dataset.work });
+    saveState();
+    render();
+  };
+}
+
+el('regionSelect').onchange = () => {
+  state = normalizeConfig({ ...state, region: el('regionSelect').value });
+  saveState();
+  render();
+};
+
+el('inspectGross').oninput = () => {
+  state = normalizeConfig({ ...state, inspectGross: Number(el('inspectGross').value) });
+  saveState();
+  render();
+};
+
+// Direct click/drag scrubbing on the SVG chart
+function scrubSvg(clientX) {
+  const svg = el('curveSvg');
+  if (!svg) return;
+  const rect = svg.getBoundingClientRect();
+  if (!rect.width) return;
+  const svgX = ((clientX - rect.left) / rect.width) * 640;
+  const ratio = Math.max(0, Math.min(1, (svgX - 56) / (640 - 56 - 20)));
+  const g = Math.round((CHART_MIN_EUR + ratio * (CHART_MAX_EUR - CHART_MIN_EUR)) / 10000) * 10000;
+  state = normalizeConfig({ ...state, inspectGross: g });
+  saveState();
+  render();
+}
+
+el('curveSvg').addEventListener('pointerdown', e => {
+  scrubSvg(e.clientX);
+});
+
+async function copyText(text) {
+  const t = messages[currentLang()];
+  try {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      await navigator.clipboard.writeText(text);
+      showToast(t.copied);
+      return true;
+    }
+  } catch {}
+  showToast(t.copyFallback);
+  return false;
+}
+
+el('share').onclick = async () => {
+  const t = messages[currentLang()];
+  const text = buildSummaryText();
+  if (typeof navigator.share === 'function') {
+    try {
+      await navigator.share({ title: t.shareTitle, text });
+      showToast(t.shared);
+      return;
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+    }
+  }
+  await copyText(text);
+};
+
+el('copySummary').onclick = async () => {
+  await copyText(buildSummaryText());
+};
+
+el('resetBtn').onclick = () => {
+  lastUndoSnapshot = { ...state };
+  state = normalizeConfig(DEFAULT_STATE);
+  saveState();
+  render();
+  showToast(messages[currentLang()].resetDone, { durationMs: 4200, canUndo: true });
+};
+
+undoBtn.onclick = () => {
+  if (!lastUndoSnapshot) return;
+  state = normalizeConfig(lastUndoSnapshot);
+  lastUndoSnapshot = null;
+  saveState();
+  render();
+  clearTimeout(toastTimer);
+  toast.classList.remove('show', 'has-action');
+  undoBtn.hidden = true;
+  if (typeof toast.hidePopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+  }
+};
+
+// Global keyboard shortcut '?' to open Help when not typing in an input
+document.addEventListener('keydown', event => {
+  if (event.key === '?' && !event.ctrlKey && !event.metaKey && !event.altKey) {
+    const tag = document.activeElement?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (!dialog.open) {
+      event.preventDefault();
+      dialog.showModal();
+    }
+  }
+});
+
+// Global error boundary fallback
+window.addEventListener('error', () => {
+  showToast('Unexpected error. Use Reset if display looks wrong.', { durationMs: 3000 });
+});
+window.addEventListener('unhandledrejection', () => {
+  showToast('Unexpected error. Use Reset if display looks wrong.', { durationMs: 3000 });
+});
+
+translate();
+</script>
+</body>
+</html>

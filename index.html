@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="IT Impatriati Tax Regime — 2024+ Nuovo Regime Impatriati (50% / 60% minor child, €600k cap, 3-year foreign residency) offline net income estimator for Italy.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="IT Impatriati Tax Regime">
+  <meta property="og:description" content="Estimate Italian net income and 5-year tax savings under Italy's 2024+ Nuovo Regime Impatriati offline.">
+  <title>IT Impatriati Tax Regime</title>
+  <!-- web:head -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./locales.js"></script>
+  <script defer src="./calc.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <script defer src="./versions.js"></script>
+  <!-- /web:head -->
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <strong id="appTitle">IT Impatriati Tax</strong>
+          <span class="region-badge" data-text="regionBadge">IT Only</span>
+        </div>
+        <span class="ver-wrap" dir="ltr">
+          <small id="version"></small>
+          <small class="beta-tag">· Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <div class="top-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <section class="card hero-card" aria-live="polite">
+      <div class="hero-head">
+        <span class="label" data-text="heroLabel">Estimated annual net income</span>
+        <span id="statusPill" class="status-pill" data-status="eligible">50% Exempt · Eligible</span>
+      </div>
+      <div class="hero-metric">
+        <output id="netAnnualValue" dir="ltr">€0</output>
+        <span id="monthlySub" class="sub-metric num"></span>
+      </div>
+      <div class="hero-foot">
+        <div>
+          <span class="muted" data-text="savingsLabel">Annual tax saved vs. ordinary</span>
+          <small id="fiveYearNote" class="sub-note num"></small>
+        </div>
+        <strong id="annualSavingsValue" class="num accent-text" dir="ltr">+€0</strong>
+      </div>
+    </section>
+
+    <section class="card controls-card">
+      <div class="field">
+        <div class="field-head">
+          <label for="grossInput" class="label" data-text="grossLabel">Gross annual income (RAL / Revenue)</label>
+          <div class="preset-row" role="group" aria-label="Gross presets">
+            <button type="button" class="pill-sm" data-preset="60000">€60k</button>
+            <button type="button" class="pill-sm" data-preset="90000">€90k</button>
+            <button type="button" class="pill-sm" data-preset="150000">€150k</button>
+            <button type="button" class="pill-sm" data-preset="300000">€300k</button>
+            <button type="button" class="pill-sm" data-preset="650000">€650k</button>
+          </div>
+        </div>
+        <div class="stepper">
+          <button id="grossDown" type="button" aria-label="−5,000">−5k</button>
+          <input id="grossInput" type="number" inputmode="numeric" min="10000" max="1200000" step="1000" value="85000">
+          <button id="grossUp" type="button" aria-label="+5,000">+5k</button>
+        </div>
+        <input id="grossRange" type="range" min="30000" max="750000" step="1000" value="85000" aria-label="Gross income slider">
+      </div>
+
+      <div class="field">
+        <span class="label" data-text="childLabel">Tax exemption rate</span>
+        <div class="mode-row" role="group">
+          <button type="button" class="mode-btn" data-child="false" data-text="childStandard">50% Exempt (Standard)</button>
+          <button type="button" class="mode-btn" data-child="true" data-text="childMinor">60% Exempt (With minor child)</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="label" data-text="residencyLabel">Prior foreign residency rule</span>
+        <div class="residency-grid" role="group">
+          <button type="button" class="seg-btn" data-res="standard3" data-text="resStandard3">3+ yrs abroad (New employer)</button>
+          <button type="button" class="seg-btn" data-res="group6" data-text="resGroup6">6+ yrs (Same group, new to IT)</button>
+          <button type="button" class="seg-btn" data-res="group7" data-text="resGroup7">7+ yrs (Same group, prior IT)</button>
+          <button type="button" class="seg-btn" data-res="ineligible" data-text="resIneligible">&lt; 3 yrs abroad (Not eligible)</button>
+        </div>
+      </div>
+
+      <div class="split-grid">
+        <div class="field">
+          <span class="label" data-text="workTypeLabel">Contract type</span>
+          <div class="mode-row" role="group">
+            <button type="button" class="mode-btn" data-work="employee" data-text="workEmployee">Employee (Dipendente)</button>
+            <button type="button" class="mode-btn" data-work="freelance" data-text="workFreelance">Self-employed (P.IVA)</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="regionSelect" class="label" data-text="regionLabel">Region (Addizionali)</label>
+          <select id="regionSelect">
+            <option value="lombardy" data-text="regLombardy">Milan / Lombardy (~2.5%)</option>
+            <option value="lazio" data-text="regLazio">Rome / Lazio (~4.2%)</option>
+            <option value="avg" data-text="regAvg">Other / Avg (~2.2%)</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <section class="card chart-card">
+      <div class="chart-head">
+        <h2 class="chart-title" data-text="chartTitle">Net Income Curve (€30k–€750k)</h2>
+        <div class="legend" dir="ltr">
+          <span class="leg-item"><i class="swatch swatch-imp"></i><span data-text="chartLegendImp">Impatriati</span></span>
+          <span class="leg-item"><i class="swatch swatch-ord"></i><span data-text="chartLegendOrd">Ordinary</span></span>
+          <span class="leg-item"><i class="swatch swatch-cap"></i><span data-text="chartLegendCap">€600k cap</span></span>
+        </div>
+      </div>
+
+      <div class="svg-wrap">
+        <svg id="curveSvg" viewBox="0 0 640 242" role="img" aria-label="Impatriati vs ordinary net income comparison chart"></svg>
+      </div>
+
+      <div class="inspect-bar">
+        <label for="inspectGross" class="label" data-text="inspectLabel">Inspect gross level</label>
+        <strong id="inspectVal" class="num" dir="ltr">€85,000</strong>
+      </div>
+      <input id="inspectGross" type="range" min="30000" max="750000" step="10000" value="85000">
+
+      <div class="breakdown-grid">
+        <div class="bd-cell">
+          <span data-text="breakdownGross">Gross income</span>
+          <strong id="bdGross" class="num" dir="ltr">€0</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="breakdownInps">INPS contrib.</span>
+          <strong id="bdInps" class="num" dir="ltr">€0</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="breakdownTax">IRPEF + Local</span>
+          <strong id="bdTax" class="num" dir="ltr">€0</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="breakdownSavings">Tax saved / yr</span>
+          <strong id="bdSavings" class="num accent-text" dir="ltr">€0</strong>
+        </div>
+      </div>
+
+      <div class="action-row">
+        <button id="share" type="button" class="btn-primary">
+          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>
+          <span data-text="shareBtn">Share result</span>
+        </button>
+        <button id="copySummary" type="button" class="btn-secondary">
+          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span data-text="copySummary">Copy summary</span>
+        </button>
+        <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
+      </div>
+      <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+    </section>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help &amp; Rules</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <section class="help-section">
+      <h3 data-text="rulesHeading">2024+ Nuovo Regime Impatriati Rules</h3>
+      <p data-text="rulesBody"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="constantsHeading">2025–2026 Tax &amp; INPS Constants</h3>
+      <p data-text="constantsBody"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="regionHeading">Applicable Region (Italy / IT) &amp; Disclaimer</h3>
+      <p data-text="regionNotice"></p>
+    </section>
+
+    <!-- web:install -->
+    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+    <p data-text="browserUpdates"></p>
+    <span id="updateStatus" role="status"></span>
+    <a id="offline" href="./offline.html" download="it-rientro-cervelli.html">
+      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+    </a>
+    <p data-text="downloadHelp"></p>
+    <details id="versions">
+      <summary data-text="pastTitle">Version history</summary>
+      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+      <p data-text="pastHint"></p>
+      <p id="versionNotice" role="status" hidden></p>
+      <ul id="pastVersions"></ul>
+      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+    </details>
+    <h3>iPhone / iPad</h3>
+    <p data-text="installApple"></p>
+    <h3>Android</h3>
+    <p data-text="installAndroid"></p>
+    <!-- /web:install -->
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=it-rientro-cervelli&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
+  </div>
+</body>
+</html>
