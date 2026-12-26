@@ -45,3 +45,11 @@ node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs it-rientro-cervelli
 ## 已知限制與下一步
 - 前 1996 年加入 INPS 者無提撥上限、2024 年入境且於 2023/12/31 前購屋者之 +3 年過渡延長未另設專項開關，已於「？」說明補充提示。
 - 待 GH 發布員完成遠端建倉、推送、Pages 啟用與公開清單收錄；日後轉正（移除 `Beta`）前須補齊全 18 語系 UI 與 5 角色黑盒假人驗貨（Persona QA）。
+
+## GitHub 發布紀錄（GH 發布員）
+- **發布時間**：2026-12-26T23:54:55.615Z
+- **GitHub 儲存庫**：https://github.com/peterkuo/it-rientro-cervelli（Public，分支 `main`）
+- **Pages 來源**：`main` 根目錄（`/`）
+- **正式網址**：https://peterkuo.github.io/it-rientro-cervelli/
+- **發布版號**：v001
+- **公關佇列**：已透過 `publish-app.mjs it-rientro-cervelli --sync --queue` 投遞至 `webApps` 待合批收錄。
