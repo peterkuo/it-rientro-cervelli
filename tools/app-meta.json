@@ -1,0 +1,72 @@
+{
+  "slug": "it-rientro-cervelli",
+  "region": "IT",
+  "modelFamily": "M06",
+  "defaultLang": "it",
+  "themeColor": "#15803d",
+  "bgColor": "#f7f7f4",
+  "displayNameEn": "IT Impatriati Tax Regime (Italy)",
+  "displayNameZh": "義大利海歸人才減稅試算",
+  "shortName": "IT Impatriati",
+  "descriptionEn": "Calculate 2026 Italy Nuovo Regime Impatriati (D.Lgs. 209/2023 Art. 5: 50% / 60% minor child exemption up to €600,000 cap, 3/6/7-year prior residency rules) with 2026 IRPEF (23%/33%/43%) and 2026 INPS caps (€122,295 / €56,224) offline.",
+  "langs": ["it", "en", "zh-TW"],
+  "presets": {
+    "standard85k": {
+      "grossIncomeEur": "85000.00",
+      "workType": "employee",
+      "hasMinorChild": "false",
+      "employerRelation": "new_employer",
+      "yearsAbroadPrior": "3",
+      "region": "lombardy"
+    },
+    "minorChild120k": {
+      "grossIncomeEur": "120000.00",
+      "workType": "employee",
+      "hasMinorChild": "true",
+      "employerRelation": "new_employer",
+      "yearsAbroadPrior": "4",
+      "region": "lombardy"
+    },
+    "freelance150k": {
+      "grossIncomeEur": "150000.00",
+      "workType": "freelance",
+      "hasMinorChild": "false",
+      "employerRelation": "new_employer",
+      "yearsAbroadPrior": "3",
+      "region": "lazio"
+    },
+    "aboveCap700k": {
+      "grossIncomeEur": "700000.00",
+      "workType": "employee",
+      "hasMinorChild": "false",
+      "employerRelation": "same_group_new_it",
+      "yearsAbroadPrior": "6",
+      "region": "lombardy"
+    }
+  },
+  "directoryNames": {
+    "en": "IT Impatriati Tax Regime (Italy)",
+    "zh-TW": "義大利海歸人才減稅試算",
+    "zh-CN": "意大利海归人才减税试算",
+    "ja": "イタリア帰国者減税試算",
+    "ko": "이탈리아 귀국 인재 감세 계산기",
+    "es": "Régimen Impatriati (Italia)",
+    "pt": "Regime Impatriati (Itália)",
+    "fr": "Régime Impatriati (Italie)",
+    "de": "Impatriati-Steuerbonus (Italien)",
+    "it": "Regime Impatriati (Italia)",
+    "ru": "Налог репатриантов (Италия)",
+    "tr": "İtalya Geri Dönüş Vergi İndirimi",
+    "ar": "إعفاء ضريبي للعائدين (إيطاليا)",
+    "hi": "इटली प्रवासी वापसी कर छूट",
+    "bn": "ইতালি প্রত্যাবর্তন কর ছাড়",
+    "id": "Pajak Impatriati (Italia)",
+    "vi": "Ưu đãi thuế hồi hương (Ý)",
+    "th": "คำนวณลดหย่อนภาษีคนกลับอิตาลี"
+  },
+  "lawScopeZh": "義大利 2026 年 Nuovo Regime Impatriati（D.Lgs. 209/2023 第 5 條 50%／未成年子女 60% 免稅、€600,000 上限、3／6／7 年海外居住門檻）搭配 2026 IRPEF（23%／33%／43%）與 2026 INPS 上限（€122,295／€56,224）之桌機雙欄、手機觸控與 A4 列印",
+  "taskSummaryZh": "義大利海歸人才減稅 2026 即時試算、5 年節稅比較、情境預設、CSV 匯出與 A4 列印",
+  "phoneMinimumZh": "觸控目標 ≥ 44px，首屏即見 3 項核心 KPI 指標（年稅後實拿、年度節稅、免稅金額）與完整明細",
+  "phoneReasonZh": "行動裝置快速試算義大利 Impatriati 2026 減稅額、IRPEF 33% 級距與 INPS 上限",
+  "desktopReasonZh": "桌面瀏覽器核對 D.Lgs. 209/2023 第 5 條免稅明細、普通稅制對照與 A4 列印存檔"
+}

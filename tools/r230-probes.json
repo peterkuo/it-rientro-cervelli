@@ -1,0 +1,255 @@
+{
+  "amount": {
+    "digits": 2,
+    "decimal": ".",
+    "group": ",",
+    "allowGrouping": false,
+    "allowSpaceGrouping": false,
+    "signed": false,
+    "empty": null,
+    "zero": 0,
+    "grouped": [
+      "85,000.00",
+      null
+    ],
+    "min": "0",
+    "max": "500000000",
+    "extra": [
+      [
+        "85000",
+        8500000
+      ],
+      [
+        "85000.00",
+        8500000
+      ],
+      [
+        "122295.00",
+        12229500
+      ],
+      [
+        "-1.00",
+        null
+      ],
+      [
+        "85000.123",
+        null
+      ]
+    ],
+    "basis": "IT-IMPATRIATI-GROSS: Strict EUR annual gross parser (0.00..5000000.00, 2dp cents, ungrouped, unsigned)"
+  },
+  "fields": {
+    "grossIncomeField": {
+      "field": "grossIncomeEur",
+      "outputId": "inpsEur",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "85000.00",
+        809926
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "-1.00",
+          null
+        ],
+        [
+          "5000000.01",
+          null
+        ],
+        [
+          "85,000.00",
+          null
+        ],
+        [
+          "85000.123",
+          null
+        ]
+      ],
+      "basis": "Annual gross income in EUR (0.00..5000000.00, ungrouped, <=2dp)"
+    },
+    "workTypeField": {
+      "field": "workType",
+      "outputId": "inpsEur",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "freelance",
+        2215950
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "contractor",
+          null
+        ],
+        [
+          "piva",
+          null
+        ]
+      ],
+      "basis": "Contract type enum (employee / freelance)"
+    },
+    "hasMinorChildField": {
+      "field": "hasMinorChild",
+      "outputId": "exemptRatePct",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "true",
+        60
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "yes",
+          null
+        ],
+        [
+          "1",
+          null
+        ]
+      ],
+      "basis": "Minor child exemption enum (false -> 50%, true -> 60%)"
+    },
+    "employerRelationField": {
+      "field": "employerRelation",
+      "outputId": "minYearsRequired",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "same_group_new_it",
+        6
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "same",
+          null
+        ],
+        [
+          "group6",
+          null
+        ]
+      ],
+      "basis": "D.Lgs. 209/2023 Art. 5 employer relation enum (new_employer=3y, same_group_new_it=6y, same_group_prior_it=7y)"
+    },
+    "yearsAbroadField": {
+      "field": "yearsAbroadPrior",
+      "outputId": "eligible",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "2",
+        false
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "-1",
+          null
+        ],
+        [
+          "51",
+          null
+        ],
+        [
+          "3.5",
+          null
+        ]
+      ],
+      "basis": "Completed prior tax years abroad integer (0..50)"
+    },
+    "regionField": {
+      "field": "region",
+      "outputId": "localTaxImpatriatiEur",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "lazio",
+        161492
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "milan",
+          null
+        ],
+        [
+          "rome",
+          null
+        ]
+      ],
+      "basis": "Regional addizionali enum (lombardy 2.50%, lazio 4.20%, avg 2.20%)"
+    }
+  },
+  "boundaries": {
+    "residency3YearCliff": {
+      "field": "yearsAbroadPrior",
+      "outputId": "eligible",
+      "evaluationDate": "2026-06-01",
+      "before": [
+        "2",
+        false
+      ],
+      "at": [
+        "3",
+        true
+      ],
+      "after": [
+        "4",
+        true
+      ],
+      "basis": "D.Lgs. 209/2023 Art. 5 standard foreign residency minimum: <3 years ineligible, >=3 years eligible"
+    },
+    "inps2026CeilingCliff": {
+      "field": "grossIncomeEur",
+      "outputId": "inpsEur",
+      "evaluationDate": "2026-06-01",
+      "before": [
+        "122294.00",
+        1189952
+      ],
+      "at": [
+        "122295.00",
+        1189962
+      ],
+      "after": [
+        "122296.00",
+        1189962
+      ],
+      "basis": "Circolare INPS n. 6/2026 massimale contributivo €122,295.00: employee INPS caps at €11,899.62"
+    },
+    "impatriati600kCapCliff": {
+      "field": "grossIncomeEur",
+      "outputId": "capExceeded",
+      "evaluationDate": "2026-06-01",
+      "before": [
+        "611899.61",
+        false
+      ],
+      "at": [
+        "611899.62",
+        false
+      ],
+      "after": [
+        "611899.63",
+        true
+      ],
+      "basis": "D.Lgs. 209/2023 Art. 5 €600,000.00 annual cap on eligible income net of €11,899.62 INPS"
+    }
+  }
+}

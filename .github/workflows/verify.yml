@@ -16,7 +16,12 @@ jobs:
           node-version: 24
       - name: Static & offline verification
         run: node --test tools/verify.mjs
-      - name: Headless browser smoke test (desktop + mobile)
+      - name: State-machine & invariant verification (when present)
+        run: |
+          if [ -f tools/state-test.mjs ]; then
+            node tools/state-test.mjs
+          fi
+      - name: Headless browser smoke test (task profile and baseline checks)
         run: |
           npm install --no-save playwright
           npx playwright install chromium

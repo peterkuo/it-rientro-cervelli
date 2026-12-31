@@ -1,167 +1,161 @@
-'use strict';
+/* Auto-generated single-engine calc.js by webapp-kit/tools/compile-calc.mjs (v1.2).
+ * Source of truth: tools/calculator-kit/descriptor.json -> calc-descriptor.js + calc-kit.js.
+ */
+(function (root, factory) {
+  const api = factory(root);
+  if (typeof module === 'object' && module.exports) {
+    module.exports = api;
+  }
+  root.itRientroCervelliCalc = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this, (root) => {
+  'use strict';
 
-// 2024+ Nuovo Regime Impatriati (D.Lgs. 209/2023 Art. 5, valid 2025-2026) net income estimator.
-// All monetary values are in EUR internally.
-const IMPATRIATI_CAP_EUR = 600000;
-const INPS_CEILING_EUR = 120607; // Post-1995 massimale contributivo (2025 reference)
-const INPS_EMP_TIER1_EUR = 55448; // 1% IVS additional rate threshold (2025 reference)
-const CHART_MIN_EUR = 30000;
-const CHART_MAX_EUR = 750000;
-const CHART_STEP_EUR = 10000;
-const GROSS_PRESETS = [60000, 90000, 150000, 300000, 650000];
+  const CK = (typeof module === 'object' && module.exports)
+    ? require('./calc-kit.js')
+    : root.CalculatorKit;
+  const DESC = (typeof module === 'object' && module.exports)
+    ? require('./calc-descriptor.js')
+    : root.CalculatorDescriptor;
 
-const REGION_RATES = Object.freeze({
-  lombardy: 0.025, // Milan / Lombardy ~1.7% reg + ~0.8% mun
-  lazio: 0.042,    // Rome / Lazio ~3.3% reg + ~0.9% mun
-  avg: 0.022       // Typical mid-rate municipality
+  if (!CK || !DESC) {
+    throw new Error('it-rientro-cervelli: calc-kit.js and calc-descriptor.js must be loaded before calc.js');
+  }
+
+  const engine = CK.createCalculatorEngine(DESC);
+
+  const LAW_META = Object.freeze({
+    ruleSetId: "it-rientro-cervelli-2026",
+    region: "IT",
+    taxYear: 2026,
+    effectiveFrom: "2026-01-01",
+    effectiveTo: "2026-12-31",
+    reviewDue: "2027-01-15",
+    authority: "Agenzia delle Entrate (D.Lgs. 209/2023 Art. 5 & Legge di Bilancio 2026 IRPEF) / INPS (Circolari n. 6 & n. 8 del 2026)",
+    officialUrl: "https://www.agenziaentrate.gov.it/portale/web/guest/lavoratori-rimpatriati-che-cos-%25c3%25a8-cittadini",
+    currency: "EUR",
+    timeZone: "Europe/Rome"
+  });
+
+  const STORAGE_KEYS = Object.freeze({
+    stateV2: 'it-rientro-cervelli-state-v2',
+    mirrorV2: 'it-rientro-cervelli-mirror-v2',
+    optIn: 'it-rientro-cervelli-optin-v2',
+    optInGen: 'it-rientro-cervelli-optingen-v2',
+    lang: 'it-rientro-cervelli-lang-v1'
+  });
+
+  const DEFAULTS = Object.freeze({
+  "grossIncomeEur": "85000.00",
+  "workType": "employee",
+  "hasMinorChild": "false",
+  "employerRelation": "new_employer",
+  "yearsAbroadPrior": "3",
+  "region": "lombardy"
 });
 
-const RESIDENCY_MODES = Object.freeze(['standard3', 'group6', 'group7', 'ineligible']);
-const WORK_TYPES = Object.freeze(['employee', 'freelance']);
-
-function clampNumber(val, min, max, fallback) {
-  const n = Number(val);
-  if (!Number.isFinite(n)) return fallback;
-  return Math.min(max, Math.max(min, n));
-}
-
-function normalizeConfig(input = {}) {
-  const grossEur = Math.round(clampNumber(input.grossEur, 10000, 1200000, 85000));
-  const workType = WORK_TYPES.includes(input.workType) ? input.workType : 'employee';
-  const hasMinorChild = Boolean(input.hasMinorChild);
-  const residencyStatus = RESIDENCY_MODES.includes(input.residencyStatus) ? input.residencyStatus : 'standard3';
-  const region = Object.hasOwn(REGION_RATES, input.region) ? input.region : 'lombardy';
-  const inspectGross = Math.round(clampNumber(input.inspectGross, CHART_MIN_EUR, CHART_MAX_EUR, Math.min(CHART_MAX_EUR, Math.max(CHART_MIN_EUR, grossEur))));
-  return { grossEur, workType, hasMinorChild, residencyStatus, region, inspectGross };
-}
-
-// Compute mandatory employee / Gestione Separata INPS contributions (always on 100% gross, not exempted).
-function calculateInps(gross, workType) {
-  const g = Math.max(0, gross);
-  if (workType === 'freelance') {
-    // Gestione Separata (2025 rate ~26.07% up to €120,607 cap)
-    return Math.round(Math.min(g, INPS_CEILING_EUR) * 0.2607);
+  const PRESETS = Object.freeze({
+  "standard85k": {
+    "grossIncomeEur": "85000.00",
+    "workType": "employee",
+    "hasMinorChild": "false",
+    "employerRelation": "new_employer",
+    "yearsAbroadPrior": "3",
+    "region": "lombardy"
+  },
+  "minorChild120k": {
+    "grossIncomeEur": "120000.00",
+    "workType": "employee",
+    "hasMinorChild": "true",
+    "employerRelation": "new_employer",
+    "yearsAbroadPrior": "4",
+    "region": "lombardy"
+  },
+  "freelance150k": {
+    "grossIncomeEur": "150000.00",
+    "workType": "freelance",
+    "hasMinorChild": "false",
+    "employerRelation": "new_employer",
+    "yearsAbroadPrior": "3",
+    "region": "lazio"
+  },
+  "aboveCap700k": {
+    "grossIncomeEur": "700000.00",
+    "workType": "employee",
+    "hasMinorChild": "false",
+    "employerRelation": "same_group_new_it",
+    "yearsAbroadPrior": "6",
+    "region": "lombardy"
   }
-  // Standard private-sector Dipendente: 9.19% up to €55,448 + 10.19% up to €120,607 cap
-  const capped = Math.min(g, INPS_CEILING_EUR);
-  const tier1 = Math.min(capped, INPS_EMP_TIER1_EUR);
-  const tier2 = Math.max(0, capped - INPS_EMP_TIER1_EUR);
-  return Math.round(tier1 * 0.0919 + tier2 * 0.1019);
-}
+});
 
-// 2025-2026 permanent 3-bracket IRPEF (23% / 35% / 43%)
-function grossIrpef(taxableIncome) {
-  const r = Math.max(0, taxableIncome);
-  if (r <= 28000) return r * 0.23;
-  if (r <= 50000) return 28000 * 0.23 + (r - 28000) * 0.35;
-  return 28000 * 0.23 + 22000 * 0.35 + (r - 50000) * 0.43;
-}
+  const DEFAULT_EVAL_DATE = '2026-06-01';
 
-// Standard Art. 13 TUIR tax deduction computed on post-exemption taxable income.
-function art13Deduction(taxableIncome, workType) {
-  const r = Math.max(0, taxableIncome);
-  if (r <= 0) return 0;
-  if (workType === 'freelance') {
-    if (r <= 5500) return 1265;
-    if (r <= 28000) return 500 + 765 * (28000 - r) / 22500;
-    if (r <= 50000) return 500 * (50000 - r) / 22000;
-    return 0;
+  function createDefaultRuntimeState() {
+    return { ...DEFAULTS };
   }
-  if (r <= 15000) return 1955;
-  if (r <= 28000) return 1910 + 1190 * (28000 - r) / 13000;
-  if (r <= 50000) return 1910 * (50000 - r) / 22000;
-  return 0;
-}
 
-function computeTaxScenario(gross, inps, taxableIncome, workType, regionRate) {
-  const irpefBeforeDed = grossIrpef(taxableIncome);
-  const detrazione = art13Deduction(taxableIncome, workType);
-  const irpef = Math.max(0, Math.round(irpefBeforeDed - detrazione));
-  const addizionali = irpef > 0 ? Math.round(taxableIncome * regionRate) : 0;
-  const totalTax = irpef + addizionali;
-  const totalDeduction = inps + totalTax;
-  const netAnnual = Math.max(0, Math.round(gross - totalDeduction));
-  const netMonthly = Math.round(netAnnual / 12);
-  const effectiveRate = gross > 0 ? (totalDeduction / gross) * 100 : 0;
-  return {
-    gross,
-    inps,
-    taxableIncome: Math.round(taxableIncome),
-    irpef,
-    addizionali,
-    totalTax,
-    totalDeduction,
-    netAnnual,
-    netMonthly,
-    effectiveRate
-  };
-}
-
-function evaluateImpatriati(grossInput, options = {}) {
-  const cfg = normalizeConfig({ ...options, grossEur: grossInput });
-  const gross = cfg.grossEur;
-  const inps = calculateInps(gross, cfg.workType);
-  const netOfInps = Math.max(0, gross - inps);
-  const regionRate = REGION_RATES[cfg.region];
-
-  const eligible = cfg.residencyStatus !== 'ineligible';
-  const exemptRate = eligible ? (cfg.hasMinorChild ? 0.60 : 0.50) : 0;
-
-  const eligibleBase = Math.min(netOfInps, IMPATRIATI_CAP_EUR);
-  const excessBase = Math.max(0, netOfInps - IMPATRIATI_CAP_EUR);
-  const exemptAmount = Math.round(eligibleBase * exemptRate);
-  const impatriatiTaxable = eligibleBase * (1 - exemptRate) + excessBase;
-
-  const impatriati = computeTaxScenario(gross, inps, impatriatiTaxable, cfg.workType, regionRate);
-  const ordinary = computeTaxScenario(gross, inps, netOfInps, cfg.workType, regionRate);
-
-  const annualSavings = Math.max(0, impatriati.netAnnual - ordinary.netAnnual);
-  const fiveYearSavings = annualSavings * 5;
-  const capExceeded = netOfInps > IMPATRIATI_CAP_EUR;
-
-  return {
-    config: cfg,
-    eligible,
-    exemptRate,
-    exemptAmount,
-    capExceeded,
-    excessBase: Math.round(excessBase),
-    impatriati,
-    ordinary,
-    annualSavings,
-    fiveYearSavings
-  };
-}
-
-function computeComparisonCurve(options = {}) {
-  const cfg = normalizeConfig(options);
-  const points = [];
-  for (let g = CHART_MIN_EUR; g <= CHART_MAX_EUR; g += CHART_STEP_EUR) {
-    const ev = evaluateImpatriati(g, cfg);
-    points.push({
-      gross: g,
-      impatriatiNet: ev.impatriati.netAnnual,
-      ordinaryNet: ev.ordinary.netAnnual,
-      savings: ev.annualSavings
-    });
+  function normalizeOutputVal(v) {
+    if (typeof v === 'bigint') {
+      const n = Number(v);
+      return Number.isSafeInteger(n) ? n : v.toString();
+    }
+    return v;
   }
-  return {
-    points,
-    capGross: IMPATRIATI_CAP_EUR
-  };
-}
 
-if (typeof module !== 'undefined') {
-  module.exports = {
-    IMPATRIATI_CAP_EUR,
-    INPS_CEILING_EUR,
-    CHART_MIN_EUR,
-    CHART_MAX_EUR,
-    GROSS_PRESETS,
-    REGION_RATES,
-    normalizeConfig,
-    calculateInps,
-    evaluateImpatriati,
-    computeComparisonCurve
-  };
-}
+  function evaluate(input, options) {
+    if (!input || typeof input !== 'object' || Array.isArray(input)) {
+      return { ok: false, reason: 'invalid-input', errorField: null, errors: [] };
+    }
+    const evalDate = (options && Object.prototype.hasOwnProperty.call(options, 'evaluationDate') && options.evaluationDate !== undefined)
+      ? options.evaluationDate
+      : DEFAULT_EVAL_DATE;
+
+    const res = engine.evaluate(input, { evaluationDate: evalDate });
+    if (!res || !res.actionsAllowed) {
+      const firstErr = Array.isArray(res?.errors) && res.errors.length ? res.errors[0] : null;
+      return {
+        ok: false,
+        reason: res?.reason || firstErr?.code || 'validation-error',
+        errorField: res?.errorField || firstErr?.field || (res?.reason === 'invalid-evaluation-date' ? 'evaluationDate' : null),
+        errors: res?.errors || []
+      };
+    }
+
+    const out = {
+      ok: true,
+      ruleSetId: res.snapshot.ruleSetId,
+      evaluationDate: res.snapshot.evaluationDate
+    };
+    for (const [k, v] of Object.entries(res.snapshot.outputs || {})) {
+      out[k] = normalizeOutputVal(v);
+    }
+    return out;
+  }
+
+  function evaluateRuntimeWithDrafts(state, drafts, options) {
+    const merged = { ...(state || DEFAULTS), ...(drafts || {}) };
+    return evaluate(merged, options);
+  }
+
+  function isValidStateV2(raw) {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return false;
+    for (const k of Object.keys(DEFAULTS)) {
+      if (!Object.prototype.hasOwnProperty.call(raw, k)) return false;
+      if (typeof raw[k] !== 'string' && typeof raw[k] !== 'number') return false;
+    }
+    return evaluate(raw).ok === true;
+  }
+
+  return Object.freeze({
+    LAW_META,
+    STORAGE_KEYS,
+    DEFAULTS,
+    PRESETS,
+    DEFAULT_EVAL_DATE,
+    createDefaultRuntimeState,
+    isValidStateV2,
+    compute: evaluate,
+    computeItRientroCervelli: evaluate,
+    evaluateRuntimeWithDrafts
+  });
+});

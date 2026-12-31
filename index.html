@@ -1,22 +1,26 @@
 <!doctype html>
-<html lang="en">
+<html lang="it" data-region="IT">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
-  <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="IT Impatriati Tax Regime — 2024+ Nuovo Regime Impatriati (50% / 60% minor child, €600k cap, 3-year foreign residency) offline net income estimator for Italy.">
+  <meta name="theme-color" content="#15803d">
+  <meta name="description" content="Calcola offline il Nuovo Regime Impatriati 2026 (D.Lgs. 209/2023 Art. 5: esenzione 50% / 60% con figlio minore, tetto €600.000, 3/6/7 anni all'estero) con IRPEF 2026 (23%/33%/43%) e massimali INPS 2026 (€122.295 / €56.224).">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="IT Impatriati Tax Regime">
-  <meta property="og:description" content="Estimate Italian net income and 5-year tax savings under Italy's 2024+ Nuovo Regime Impatriati offline.">
-  <title>IT Impatriati Tax Regime</title>
+  <meta property="og:title" content="Regime Impatriati 2026 (Italia)">
+  <meta property="og:description" content="Calcolatore offline Regime Impatriati 2026: esenzione IRPEF 50%/60%, tetto €600.000, scaglioni IRPEF 2026 (33%) e massimali INPS 2026.">
+  <title>Regime Impatriati 2026 (Italia)</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: https://taione.goatcounter.com; font-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
   <!-- web:head -->
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="icon" href="./icons/app-192.png">
+  <link rel="icon" href="./icons/app-192.png" sizes="192x192" type="image/png">
   <link rel="apple-touch-icon" href="./icons/app-180.png">
   <link rel="stylesheet" href="./style.css">
   <script defer src="./version.js"></script>
   <script defer src="./locales.js"></script>
+  <script defer src="./calc-kit.js"></script>
+  <script defer src="./calc-shell.js"></script>
+  <script defer src="./calc-descriptor.js"></script>
   <script defer src="./calc.js"></script>
   <script defer src="./app.js"></script>
   <script defer src="./site.js"></script>
@@ -25,210 +29,206 @@
   <!-- /web:head -->
 </head>
 <body>
-  <main>
+  <a class="skip-link" href="#main" data-text="skipToMain">Vai al calcolatore</a>
+  <main id="main">
     <header class="topbar">
       <div class="brand">
         <div class="title-row">
-          <strong id="appTitle">IT Impatriati Tax</strong>
-          <span class="region-badge" data-text="regionBadge">IT Only</span>
+          <svg class="brand-ico" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="2" y="2" width="20" height="20" rx="5"></rect>
+            <path d="M12 5v14M7.5 9.5L12 5l4.5 4.5M6.5 18h11" fill="none"></path>
+          </svg>
+          <strong data-text="appName">Regime Impatriati 2026</strong>
         </div>
-        <span class="ver-wrap" dir="ltr">
-          <small id="version"></small>
-          <small class="beta-tag">· Beta</small>
-          <small class="byline">by TaiOne</small>
-        </span>
+        <span class="sub" data-text="appSub">D.Lgs. 209/2023 (50%/60% · €600k) · IRPEF 2026 (23/33/43%) · INPS 2026</span>
       </div>
       <div class="top-actions">
-        <select id="language" aria-label="Language"></select>
-        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+        <label class="sr-only" for="langSelect" data-text="langLabel">Lingua</label>
+        <select id="langSelect" class="lang-select" aria-label="Lingua">
+          <option value="it" selected>Italiano</option>
+          <option value="en">EN</option>
+          <option value="zh-TW">繁體中文</option>
+        </select>
+        <a id="offline" class="btn-ghost" href="./offline.html" download="it-rientro-cervelli-offline.html" data-text="offlineSave" data-title="offlineTitle">Versione offline</a>
+        <button id="aboutBtn" type="button" class="btn-ghost" data-text="about">Info</button>
       </div>
     </header>
 
-    <section class="card hero-card" aria-live="polite">
-      <div class="hero-head">
-        <span class="label" data-text="heroLabel">Estimated annual net income</span>
-        <span id="statusPill" class="status-pill" data-status="eligible">50% Exempt · Eligible</span>
-      </div>
-      <div class="hero-metric">
-        <output id="netAnnualValue" dir="ltr">€0</output>
-        <span id="monthlySub" class="sub-metric num"></span>
-      </div>
-      <div class="hero-foot">
-        <div>
-          <span class="muted" data-text="savingsLabel">Annual tax saved vs. ordinary</span>
-          <small id="fiveYearNote" class="sub-note num"></small>
-        </div>
-        <strong id="annualSavingsValue" class="num accent-text" dir="ltr">+€0</strong>
-      </div>
+    <div class="law-banner" role="note">
+      <span class="law-pill" data-text="lawBadge">Italia 2026 · D.Lgs. 209/2023 Art. 5 (50% / 60% · tetto €600k · 5 anni) · IRPEF 23%/33%/43% · INPS max €122.295</span>
+    </div>
+
+    <div id="alertHost" class="alert-host" aria-live="polite"></div>
+
+    <section class="mobile-summary-strip" aria-label="Riepilogo Regime Impatriati">
+      <div class="ms-item"><span data-text="msNet">Netto annuo</span><strong id="msNetVal">€67,053.58</strong></div>
+      <div class="ms-item"><span data-text="msSavings">Risparmio / anno</span><strong id="msSavingsVal">€17,342.68</strong></div>
+      <div class="ms-item"><span data-text="msExempt">Quota esente</span><strong id="msExemptVal">€38,450.37</strong></div>
     </section>
 
-    <section class="card controls-card">
-      <div class="field">
-        <div class="field-head">
-          <label for="grossInput" class="label" data-text="grossLabel">Gross annual income (RAL / Revenue)</label>
-          <div class="preset-row" role="group" aria-label="Gross presets">
-            <button type="button" class="pill-sm" data-preset="60000">€60k</button>
-            <button type="button" class="pill-sm" data-preset="90000">€90k</button>
-            <button type="button" class="pill-sm" data-preset="150000">€150k</button>
-            <button type="button" class="pill-sm" data-preset="300000">€300k</button>
-            <button type="button" class="pill-sm" data-preset="650000">€650k</button>
+    <div class="calc-grid">
+      <section class="panel inputs-panel" aria-labelledby="inputsHeading">
+        <div class="section-head">
+          <h1 id="inputsHeading" data-text="inputsHeading">Reddito, Residenza e Profilo (EUR 2026)</h1>
+          <button id="resetBtn" type="button" class="btn-sm" data-text="resetBtn">Ripristina</button>
+        </div>
+
+        <div class="preset-row" role="group" aria-label="Scenari rapidi">
+          <button type="button" class="chip" data-preset="standard85k" data-text="presetStd">Dipendente €85k</button>
+          <button type="button" class="chip" data-preset="minorChild120k" data-text="presetChild">Figlio minore €120k</button>
+          <button type="button" class="chip" data-preset="freelance150k" data-text="presetFree">P.IVA €150k</button>
+          <button type="button" class="chip" data-preset="aboveCap700k" data-text="presetCap">Oltre tetto €700k</button>
+        </div>
+
+        <div class="fields-grid">
+          <div class="field">
+            <label for="grossIncomeEur" data-text="lblGross">Reddito lordo annuo (€)</label>
+            <input id="grossIncomeEur" name="grossIncomeEur" type="text" inputmode="decimal" autocomplete="off" value="85000.00">
+            <small class="hint" data-text="hintGross">RAL dipendente o reddito P.IVA prima dell'INPS (0–5000000, senza separatori).</small>
+          </div>
+          <div class="field">
+            <label for="yearsAbroadPrior" data-text="lblYears">Anni fiscali all'estero</label>
+            <input id="yearsAbroadPrior" name="yearsAbroadPrior" type="text" inputmode="numeric" autocomplete="off" value="3">
+            <small class="hint" data-text="hintYears">Anni interi di residenza fiscale estera prima del rientro (min. 3, 6 o 7).</small>
+          </div>
+          <div class="field field-wide">
+            <label for="workType" data-text="lblWorkType">Tipo di contratto</label>
+            <select id="workType" name="workType">
+              <option value="employee" data-text="optEmployee" selected>Dipendente (INPS 9,19%)</option>
+              <option value="freelance" data-text="optFreelance">P.IVA GS (INPS 26,07%)</option>
+            </select>
+            <small class="hint" data-text="hintWorkType">L'INPS 2026 si calcola sul 100% del lordo fino al massimale di €122.295 (prima fascia dipendente €56.224).</small>
+          </div>
+          <div class="field field-wide">
+            <label for="hasMinorChild" data-text="lblMinorChild">Aliquota esenzione</label>
+            <select id="hasMinorChild" name="hasMinorChild">
+              <option value="false" data-text="optStd50" selected>Standard · 50% esente</option>
+              <option value="true" data-text="optChild60">Figlio minore · 60%</option>
+            </select>
+            <small class="hint" data-text="hintMinorChild">Esenzione IRPEF del 50% (o 60% con figlio minore) fino al tetto annuo di €600.000 netti INPS.</small>
+          </div>
+          <div class="field field-wide">
+            <label for="employerRelation" data-text="lblEmployer">Datore di lavoro</label>
+            <select id="employerRelation" name="employerRelation">
+              <option value="new_employer" data-text="optNewEmp" selected>Nuovo datore (min. 3 anni)</option>
+              <option value="same_group_new_it" data-text="optGroup6">Stesso gruppo (min. 6)</option>
+              <option value="same_group_prior_it" data-text="optGroup7">Stesso gruppo IT (min. 7)</option>
+            </select>
+            <small class="hint" data-text="hintEmployer">D.Lgs. 209/2023 Art. 5: 3 anni per nuovo datore, 6 per stesso gruppo (mai in IT), 7 se già dipendente in IT.</small>
+          </div>
+          <div class="field field-wide">
+            <label for="region" data-text="lblRegion">Regione (Addizionali)</label>
+            <select id="region" name="region">
+              <option value="lombardy" data-text="optLombardy" selected>Lombardia / Milano (2,5%)</option>
+              <option value="lazio" data-text="optLazio">Lazio / Roma (4,2%)</option>
+              <option value="avg" data-text="optAvg">Media Italia (2,2%)</option>
+            </select>
+            <small class="hint" data-text="hintRegion">Aliquota combinata regionale e comunale applicata all'imponibile IRPEF quando l'IRPEF netta è positiva.</small>
           </div>
         </div>
-        <div class="stepper">
-          <button id="grossDown" type="button" aria-label="−5,000">−5k</button>
-          <input id="grossInput" type="number" inputmode="numeric" min="10000" max="1200000" step="1000" value="85000">
-          <button id="grossUp" type="button" aria-label="+5,000">+5k</button>
-        </div>
-        <input id="grossRange" type="range" min="30000" max="750000" step="1000" value="85000" aria-label="Gross income slider">
-      </div>
 
-      <div class="field">
-        <span class="label" data-text="childLabel">Tax exemption rate</span>
-        <div class="mode-row" role="group">
-          <button type="button" class="mode-btn" data-child="false" data-text="childStandard">50% Exempt (Standard)</button>
-          <button type="button" class="mode-btn" data-child="true" data-text="childMinor">60% Exempt (With minor child)</button>
-        </div>
-      </div>
-
-      <div class="field">
-        <span class="label" data-text="residencyLabel">Prior foreign residency rule</span>
-        <div class="residency-grid" role="group">
-          <button type="button" class="seg-btn" data-res="standard3" data-text="resStandard3">3+ yrs abroad (New employer)</button>
-          <button type="button" class="seg-btn" data-res="group6" data-text="resGroup6">6+ yrs (Same group, new to IT)</button>
-          <button type="button" class="seg-btn" data-res="group7" data-text="resGroup7">7+ yrs (Same group, prior IT)</button>
-          <button type="button" class="seg-btn" data-res="ineligible" data-text="resIneligible">&lt; 3 yrs abroad (Not eligible)</button>
-        </div>
-      </div>
-
-      <div class="split-grid">
-        <div class="field">
-          <span class="label" data-text="workTypeLabel">Contract type</span>
-          <div class="mode-row" role="group">
-            <button type="button" class="mode-btn" data-work="employee" data-text="workEmployee">Employee (Dipendente)</button>
-            <button type="button" class="mode-btn" data-work="freelance" data-text="workFreelance">Self-employed (P.IVA)</button>
+        <div class="storage-bar">
+          <label class="toggle-label">
+            <input id="saveToggle" type="checkbox">
+            <span data-text="saveToggle">Salva in questo browser</span>
+          </label>
+          <div class="clear-controls">
+            <button id="clearSavedBtn" type="button" class="btn-sm" hidden data-text="clearSaved">Cancella dati salvati</button>
+            <button id="confirmClearBtn" type="button" class="btn-sm btn-danger" hidden data-text="confirmClear">Confermi?</button>
+            <button id="cancelClearBtn" type="button" class="btn-sm" hidden data-text="cancelBtn">Annulla</button>
           </div>
         </div>
-        <div class="field">
-          <label for="regionSelect" class="label" data-text="regionLabel">Region (Addizionali)</label>
-          <select id="regionSelect">
-            <option value="lombardy" data-text="regLombardy">Milan / Lombardy (~2.5%)</option>
-            <option value="lazio" data-text="regLazio">Rome / Lazio (~4.2%)</option>
-            <option value="avg" data-text="regAvg">Other / Avg (~2.2%)</option>
-          </select>
-        </div>
-      </div>
-    </section>
+      </section>
 
-    <section class="card chart-card">
-      <div class="chart-head">
-        <h2 class="chart-title" data-text="chartTitle">Net Income Curve (€30k–€750k)</h2>
-        <div class="legend" dir="ltr">
-          <span class="leg-item"><i class="swatch swatch-imp"></i><span data-text="chartLegendImp">Impatriati</span></span>
-          <span class="leg-item"><i class="swatch swatch-ord"></i><span data-text="chartLegendOrd">Ordinary</span></span>
-          <span class="leg-item"><i class="swatch swatch-cap"></i><span data-text="chartLegendCap">€600k cap</span></span>
+      <section class="panel results-panel" aria-labelledby="resultsHeading">
+        <div class="section-head">
+          <h2 id="resultsHeading" data-text="resultsHeading">Risultato Regime Impatriati 2026</h2>
+          <div class="action-row">
+            <button id="copyBtn" type="button" class="btn-sm" data-text="copyBtn">Copia</button>
+            <button id="csvBtn" type="button" class="btn-sm" data-text="csvBtn">Esporta CSV</button>
+            <button id="shareBtn" type="button" class="btn-sm" data-text="shareBtn">Condividi</button>
+            <button id="printBtn" type="button" class="btn-sm" data-text="printBtn">Stampa A4</button>
+          </div>
         </div>
-      </div>
 
-      <div class="svg-wrap">
-        <svg id="curveSvg" viewBox="0 0 640 242" role="img" aria-label="Impatriati vs ordinary net income comparison chart"></svg>
-      </div>
+        <div id="statusBanner" class="status-banner" role="status" aria-live="polite"></div>
 
-      <div class="inspect-bar">
-        <label for="inspectGross" class="label" data-text="inspectLabel">Inspect gross level</label>
-        <strong id="inspectVal" class="num" dir="ltr">€85,000</strong>
-      </div>
-      <input id="inspectGross" type="range" min="30000" max="750000" step="10000" value="85000">
+        <div class="kpi-grid">
+          <div class="kpi kpi-primary">
+            <span class="kpi-label" data-text="kpiNet">Netto annuo (Impatriati)</span>
+            <strong id="kpiNetVal" class="kpi-value">€67,053.58</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiSavings">Risparmio fiscale / anno</span>
+            <strong id="kpiSavingsVal" class="kpi-value">€17,342.68</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpi5y">Risparmio stimato 5 anni</span>
+            <strong id="kpi5yVal" class="kpi-value">€86,713.40</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiMonthly">Netto mensile (12 mesi)</span>
+            <strong id="kpiMonthlyVal" class="kpi-value">€5,587.80</strong>
+          </div>
+        </div>
 
-      <div class="breakdown-grid">
-        <div class="bd-cell">
-          <span data-text="breakdownGross">Gross income</span>
-          <strong id="bdGross" class="num" dir="ltr">€0</strong>
+        <div class="breakdown-block">
+          <h3 data-text="breakdownHeading">Dettaglio INPS 2026, IRPEF 2026 e Confronto Ordinario</h3>
+          <dl class="kv-list">
+            <div><dt data-text="rowInps">Contributi INPS 2026 (su 100% lordo)</dt><dd id="rowInpsVal">—</dd></div>
+            <div><dt data-text="rowEligible">Reddito netto INPS (base agevolabile)</dt><dd id="rowEligibleVal">—</dd></div>
+            <div><dt data-text="rowExempt">Quota esente Impatriati (max €600k)</dt><dd id="rowExemptVal">—</dd></div>
+            <div><dt data-text="rowExcess">Eccedenza oltre €600.000 (100% tassata)</dt><dd id="rowExcessVal">—</dd></div>
+            <div><dt data-text="rowTaxable">Imponibile IRPEF Impatriati</dt><dd id="rowTaxableVal">—</dd></div>
+            <div><dt data-text="rowIrpefImp">IRPEF netta 2026 (23%/33%/43% − Art. 13)</dt><dd id="rowIrpefImpVal">—</dd></div>
+            <div><dt data-text="rowLocalImp">Addizionali regionali e comunali</dt><dd id="rowLocalImpVal">—</dd></div>
+            <div><dt data-text="rowEffRate">Aliquota effettiva totale (INPS + tasse)</dt><dd id="rowEffRateVal">—</dd></div>
+            <div><dt data-text="rowOrdTax">IRPEF + Addizionali regime ordinario</dt><dd id="rowOrdTaxVal">—</dd></div>
+            <div><dt data-text="rowOrdNet">Netto annuo regime ordinario</dt><dd id="rowOrdNetVal">—</dd></div>
+          </dl>
         </div>
-        <div class="bd-cell">
-          <span data-text="breakdownInps">INPS contrib.</span>
-          <strong id="bdInps" class="num" dir="ltr">€0</strong>
-        </div>
-        <div class="bd-cell">
-          <span data-text="breakdownTax">IRPEF + Local</span>
-          <strong id="bdTax" class="num" dir="ltr">€0</strong>
-        </div>
-        <div class="bd-cell">
-          <span data-text="breakdownSavings">Tax saved / yr</span>
-          <strong id="bdSavings" class="num accent-text" dir="ltr">€0</strong>
-        </div>
-      </div>
 
-      <div class="action-row">
-        <button id="share" type="button" class="btn-primary">
-          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>
-          <span data-text="shareBtn">Share result</span>
-        </button>
-        <button id="copySummary" type="button" class="btn-secondary">
-          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-          <span data-text="copySummary">Copy summary</span>
-        </button>
-        <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
-      </div>
-      <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+        <p id="toastStatus" class="toast-status" role="status" aria-live="polite"></p>
+        <div id="manualCopyBox" class="manual-copy-box" hidden>
+          <div class="section-head">
+            <label for="manualCopyArea" data-text="manualCopyLabel">Appunti bloccati — seleziona e copia il testo qui sotto:</label>
+            <button id="closeManualCopyBtn" type="button" class="btn-sm" data-text="close">Chiudi</button>
+          </div>
+          <textarea id="manualCopyArea" readonly rows="4"></textarea>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel sources-panel" aria-labelledby="sourcesHeading">
+      <h2 id="sourcesHeading" data-text="sourcesHeading">Base Normativa 2026 e Limiti</h2>
+      <p class="caveat" data-text="caveatText"></p>
+      <ul class="source-list">
+        <li><a href="https://www.agenziaentrate.gov.it/portale/web/guest/lavoratori-rimpatriati-che-cos-%25c3%25a8-cittadini" target="_blank" rel="noopener noreferrer">Agenzia delle Entrate — Nuovo regime agevolativo per i lavoratori impatriati (D.Lgs. 209/2023 Art. 5)</a></li>
+        <li><a href="https://www.agenziaentrate.gov.it/portale/imposta-sul-reddito-delle-persone-fisiche-irpef-/aliquote-e-calcolo-dell-irpef" target="_blank" rel="noopener noreferrer">Agenzia delle Entrate — Aliquote e scaglioni IRPEF 2026 (23% / 33% / 43%) e Detrazioni Art. 13 TUIR</a></li>
+        <li><a href="https://www.inps.it/" target="_blank" rel="noopener noreferrer">INPS — Circolari n. 6 e n. 8 del 2026 (Massimale €122.295, prima fascia €56.224, Gestione Separata 26,07%)</a></li>
+      </ul>
     </section>
   </main>
 
-  <dialog aria-labelledby="guide">
-    <form method="dialog">
-      <h2 id="guide" data-text="help">Help &amp; Rules</h2>
-      <button id="close" aria-label="Close">×</button>
-    </form>
-
-    <section class="help-section">
-      <h3 data-text="rulesHeading">2024+ Nuovo Regime Impatriati Rules</h3>
-      <p data-text="rulesBody"></p>
-    </section>
-
-    <section class="help-section">
-      <h3 data-text="constantsHeading">2025–2026 Tax &amp; INPS Constants</h3>
-      <p data-text="constantsBody"></p>
-    </section>
-
-    <section class="help-section">
-      <h3 data-text="regionHeading">Applicable Region (Italy / IT) &amp; Disclaimer</h3>
-      <p data-text="regionNotice"></p>
-    </section>
-
+  <dialog id="aboutDialog" aria-labelledby="aboutTitle">
+    <div class="dialog-head">
+      <h2 id="aboutTitle" data-text="about">Info</h2>
+      <button id="closeAboutBtn" type="button" class="btn-sm" data-text="close">Chiudi</button>
+    </div>
+    <p data-text="aboutBody"></p>
+    <p class="meta-line">Rule Set: <code>it-rientro-cervelli-2026</code> · <span id="activeVersion">v003</span> · <a href="./LICENSE" dir="ltr">MIT License</a> · <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer">webApps</a></p>
     <!-- web:install -->
-    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
-    <p data-text="browserUpdates"></p>
-    <span id="updateStatus" role="status"></span>
-    <a id="offline" href="./offline.html" download="it-rientro-cervelli.html">
-      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
-    </a>
-    <p data-text="downloadHelp"></p>
-    <details id="versions">
-      <summary data-text="pastTitle">Version history</summary>
-      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
-      <p data-text="pastHint"></p>
-      <p id="versionNotice" role="status" hidden></p>
-      <ul id="pastVersions"></ul>
-      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
-    </details>
-    <h3>iPhone / iPad</h3>
-    <p data-text="installApple"></p>
-    <h3>Android</h3>
-    <p data-text="installAndroid"></p>
+    <div class="update-row">
+      <span data-text="browserUpdates">Aggiornamenti automatici online</span>
+      <button id="update" type="button" class="btn-sm" hidden data-text="checkUpdate">Controlla aggiornamenti</button>
+      <span id="updateStatus" role="status" aria-live="polite"></span>
+    </div>
+    <div id="versions" hidden>
+      <p id="versionNotice"></p>
+      <div id="pastVersions"></div>
+      <button id="allVersions" type="button" class="btn-sm" hidden></button>
+    </div>
     <!-- /web:install -->
-
-    <footer>
-      <p data-text="author"></p>
-      <div class="footer-links">
-        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
-        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=it-rientro-cervelli&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
-        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
-      </div>
-    </footer>
   </dialog>
-
-  <div id="toast" popover="manual" role="status" aria-live="polite">
-    <span id="toastText"></span>
-    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
-  </div>
 </body>
 </html>

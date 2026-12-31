@@ -1,0 +1,14 @@
+{
+  "shellVersion": "1.1.0-shell",
+  "slug": "it-rientro-cervelli",
+  "defaultLang": "it",
+  "accent": "#15803d",
+  "accentSoft": "#f0fdf4",
+  "hashes": {
+    "calc-shell.js": "b0179bcbbbf1a5904df55312889423a5b1330aedc36fe9255d317654d29b877f",
+    "sw.js": "1d7d4167d179965bd8315a9005c0dbc6429d0267396a43c7495da205f54a9916",
+    "site.js": "ca5fb85d141ede48e3e616d9796f9b2e9339fc9c8dcbe8ffefb0d1069e712606",
+    "download.js": "84c95644ba34afbc5da0e8bbe781cdd887f51c9e82c58c65b3b5e7b8db50a9b1",
+    "style.css": "6dc47ba2900f919a922f54e076063c4ced81728705e352092bdb1be36ae33448"
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "version": "1.2.0",
+  "sourceVersion": "calculator-kit-1.1.0",
+  "shared": [
+    "calc-kit.js",
+    "tools/calculator-kit/calc-kit.css",
+    "tools/calculator-kit/runtime/json-schema-check.mjs",
+    "tools/calculator-kit/runtime/numeric.mjs",
+    "tools/calculator-kit/runtime/calendar.mjs",
+    "tools/calculator-kit/runtime/guardrails.mjs",
+    "tools/calculator-kit/runtime/primitives.mjs",
+    "tools/calculator-kit/runtime/validate.mjs",
+    "tools/calculator-kit/runtime/engine.mjs",
+    "tools/calculator-kit/runtime/runtime-ui.mjs"
+  ],
+  "artifacts": [
+    "calc-descriptor.js",
+    "tools/calculator-kit/descriptor.json",
+    "tools/calculator-kit/calculator-kit.lock.json",
+    "tools/oracles/index.json"
+  ],
+  "checks": {
+    "amountInput": {
+      "kind": "amount",
+      "basis": "IT-IMPATRIATI-GROSS: Strict EUR annual gross parser (0.00..5000000.00, 2dp cents, ungrouped, unsigned)",
+      "regional": true
+    },
+    "grossIncomeField": {
+      "kind": "field",
+      "basis": "Annual gross income in EUR (0.00..5000000.00, ungrouped, <=2dp)",
+      "regional": true
+    },
+    "workTypeField": {
+      "kind": "field",
+      "basis": "Contract type enum (employee / freelance)",
+      "regional": true
+    },
+    "hasMinorChildField": {
+      "kind": "field",
+      "basis": "Minor child exemption enum (false -> 50%, true -> 60%)",
+      "regional": true
+    },
+    "employerRelationField": {
+      "kind": "field",
+      "basis": "D.Lgs. 209/2023 Art. 5 employer relation enum (new_employer=3y, same_group_new_it=6y, same_group_prior_it=7y)",
+      "regional": true
+    },
+    "yearsAbroadField": {
+      "kind": "field",
+      "basis": "Completed prior tax years abroad integer (0..50)",
+      "regional": true
+    },
+    "regionField": {
+      "kind": "field",
+      "basis": "Regional addizionali enum (lombardy 2.50%, lazio 4.20%, avg 2.20%)",
+      "regional": true
+    },
+    "residency3YearCliff": {
+      "kind": "boundary",
+      "basis": "D.Lgs. 209/2023 Art. 5 standard foreign residency minimum: <3 years ineligible, >=3 years eligible",
+      "regional": true
+    },
+    "inps2026CeilingCliff": {
+      "kind": "boundary",
+      "basis": "Circolare INPS n. 6/2026 massimale contributivo €122,295.00: employee INPS caps at €11,899.62",
+      "regional": true
+    },
+    "impatriati600kCapCliff": {
+      "kind": "boundary",
+      "basis": "D.Lgs. 209/2023 Art. 5 €600,000.00 annual cap on eligible income net of €11,899.62 INPS",
+      "regional": true
+    }
+  }
+}

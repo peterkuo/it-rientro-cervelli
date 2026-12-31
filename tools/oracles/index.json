@@ -1,0 +1,1279 @@
+{
+  "schemaVersion": "1.0.0",
+  "appId": "it-rientro-cervelli",
+  "r230Probes": {
+    "amount": {
+      "digits": 2,
+      "decimal": ".",
+      "group": ",",
+      "allowGrouping": false,
+      "allowSpaceGrouping": false,
+      "signed": false,
+      "empty": null,
+      "zero": 0,
+      "grouped": [
+        "85,000.00",
+        null
+      ],
+      "min": "0",
+      "max": "500000000",
+      "extra": [
+        [
+          "85000",
+          8500000
+        ],
+        [
+          "85000.00",
+          8500000
+        ],
+        [
+          "122295.00",
+          12229500
+        ],
+        [
+          "-1.00",
+          null
+        ],
+        [
+          "85000.123",
+          null
+        ]
+      ],
+      "basis": "IT-IMPATRIATI-GROSS: Strict EUR annual gross parser (0.00..5000000.00, 2dp cents, ungrouped, unsigned)"
+    },
+    "fields": {
+      "grossIncomeField": {
+        "field": "grossIncomeEur",
+        "outputId": "inpsEur",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "85000.00",
+          809926
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-1.00",
+            null
+          ],
+          [
+            "5000000.01",
+            null
+          ],
+          [
+            "85,000.00",
+            null
+          ],
+          [
+            "85000.123",
+            null
+          ]
+        ],
+        "basis": "Annual gross income in EUR (0.00..5000000.00, ungrouped, <=2dp)"
+      },
+      "workTypeField": {
+        "field": "workType",
+        "outputId": "inpsEur",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "freelance",
+          2215950
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "contractor",
+            null
+          ],
+          [
+            "piva",
+            null
+          ]
+        ],
+        "basis": "Contract type enum (employee / freelance)"
+      },
+      "hasMinorChildField": {
+        "field": "hasMinorChild",
+        "outputId": "exemptRatePct",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "true",
+          60
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "yes",
+            null
+          ],
+          [
+            "1",
+            null
+          ]
+        ],
+        "basis": "Minor child exemption enum (false -> 50%, true -> 60%)"
+      },
+      "employerRelationField": {
+        "field": "employerRelation",
+        "outputId": "minYearsRequired",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "same_group_new_it",
+          6
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "same",
+            null
+          ],
+          [
+            "group6",
+            null
+          ]
+        ],
+        "basis": "D.Lgs. 209/2023 Art. 5 employer relation enum (new_employer=3y, same_group_new_it=6y, same_group_prior_it=7y)"
+      },
+      "yearsAbroadField": {
+        "field": "yearsAbroadPrior",
+        "outputId": "eligible",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "2",
+          false
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-1",
+            null
+          ],
+          [
+            "51",
+            null
+          ],
+          [
+            "3.5",
+            null
+          ]
+        ],
+        "basis": "Completed prior tax years abroad integer (0..50)"
+      },
+      "regionField": {
+        "field": "region",
+        "outputId": "localTaxImpatriatiEur",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "lazio",
+          161492
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "milan",
+            null
+          ],
+          [
+            "rome",
+            null
+          ]
+        ],
+        "basis": "Regional addizionali enum (lombardy 2.50%, lazio 4.20%, avg 2.20%)"
+      }
+    },
+    "boundaries": {
+      "residency3YearCliff": {
+        "field": "yearsAbroadPrior",
+        "outputId": "eligible",
+        "evaluationDate": "2026-06-01",
+        "before": [
+          "2",
+          false
+        ],
+        "at": [
+          "3",
+          true
+        ],
+        "after": [
+          "4",
+          true
+        ],
+        "basis": "D.Lgs. 209/2023 Art. 5 standard foreign residency minimum: <3 years ineligible, >=3 years eligible"
+      },
+      "inps2026CeilingCliff": {
+        "field": "grossIncomeEur",
+        "outputId": "inpsEur",
+        "evaluationDate": "2026-06-01",
+        "before": [
+          "122294.00",
+          1189952
+        ],
+        "at": [
+          "122295.00",
+          1189962
+        ],
+        "after": [
+          "122296.00",
+          1189962
+        ],
+        "basis": "Circolare INPS n. 6/2026 massimale contributivo €122,295.00: employee INPS caps at €11,899.62"
+      },
+      "impatriati600kCapCliff": {
+        "field": "grossIncomeEur",
+        "outputId": "capExceeded",
+        "evaluationDate": "2026-06-01",
+        "before": [
+          "611899.61",
+          false
+        ],
+        "at": [
+          "611899.62",
+          false
+        ],
+        "after": [
+          "611899.63",
+          true
+        ],
+        "basis": "D.Lgs. 209/2023 Art. 5 €600,000.00 annual cap on eligible income net of €11,899.62 INPS"
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "O01",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "it-rientro-cervelli-2026",
+      "input": {
+        "grossIncomeEur": "85000.00",
+        "workType": "employee",
+        "hasMinorChild": "false",
+        "employerRelation": "new_employer",
+        "yearsAbroadPrior": "3",
+        "region": "lombardy"
+      },
+      "expected": {
+        "inpsEur": 809926,
+        "eligibleIncomeEur": 7690074,
+        "eligible": true,
+        "exemptRatePct": 50,
+        "exemptAmountEur": 3845037,
+        "taxableImpatriatiEur": 3845037,
+        "irpefImpatriatiEur": 888590,
+        "localTaxImpatriatiEur": 96126,
+        "netAnnualImpatriatiEur": 6705358,
+        "irpefOrdinaryEur": 2526732,
+        "netAnnualOrdinaryEur": 4971090,
+        "annualSavingsEur": 1734268,
+        "fiveYearSavingsEur": 8671340
+      },
+      "sourceRefs": [
+        "https://www.agenziaentrate.gov.it/portale/web/guest/lavoratori-rimpatriati-che-cos-%25c3%25a8-cittadini"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 1: Standard employee €85k, 50% exempt, 2026 IRPEF 33% & INPS — 2026 INPS €8,099.26, eligible €76,900.74, 50% exempt €38,450.37, 2026 IRPEF 33% €8,885.90, net €67,053.58, savings €17,342.68/yr"
+      ]
+    },
+    {
+      "id": "O02",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "it-rientro-cervelli-2026",
+      "input": {
+        "grossIncomeEur": "85000.00",
+        "workType": "employee",
+        "hasMinorChild": "true",
+        "employerRelation": "new_employer",
+        "yearsAbroadPrior": "3",
+        "region": "lombardy"
+      },
+      "expected": {
+        "inpsEur": 809926,
+        "eligibleIncomeEur": 7690074,
+        "eligible": true,
+        "exemptRatePct": 60,
+        "exemptAmountEur": 4614044,
+        "taxableImpatriatiEur": 3076030,
+        "irpefImpatriatiEur": 568054,
+        "localTaxImpatriatiEur": 76901,
+        "netAnnualImpatriatiEur": 7045119,
+        "annualSavingsEur": 2074029,
+        "fiveYearSavingsEur": 10370145
+      },
+      "sourceRefs": [
+        "https://www.agenziaentrate.gov.it/portale/web/guest/lavoratori-rimpatriati-che-cos-%25c3%25a8-cittadini"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 2: Minor child €85k, 60% exempt — 60% exempt €46,140.44, taxable €30,760.30, 2026 IRPEF €5,680.54, net €70,451.19, savings €20,740.29/yr"
+      ]
+    },
+    {
+      "id": "O03",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "it-rientro-cervelli-2026",
+      "input": {
+        "grossIncomeEur": "611899.62",
+        "workType": "employee",
+        "hasMinorChild": "false",
+        "employerRelation": "new_employer",
+        "yearsAbroadPrior": "4",
+        "region": "lombardy"
+      },
+      "expected": {
+        "inpsEur": 1189962,
+        "eligibleIncomeEur": 60000000,
+        "cappedEligibleBaseEur": 60000000,
+        "excessAboveCapEur": 0,
+        "capExceeded": false,
+        "exemptAmountEur": 30000000,
+        "taxableImpatriatiEur": 30000000,
+        "irpefImpatriatiEur": 12120000,
+        "annualSavingsEur": 13650000
+      },
+      "sourceRefs": [
+        "https://www.agenziaentrate.gov.it/portale/web/guest/lavoratori-rimpatriati-che-cos-%25c3%25a8-cittadini"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 3: Exact €600k eligible cap (gross €611,899.62) — INPS capped €11,899.62 -> eligible €600,000.00 -> 50% exempt €300,000.00 -> taxable €300,000.00"
+      ]
+    },
+    {
+      "id": "O04",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "it-rientro-cervelli-2026",
+      "input": {
+        "grossIncomeEur": "711899.62",
+        "workType": "employee",
+        "hasMinorChild": "false",
+        "employerRelation": "new_employer",
+        "yearsAbroadPrior": "4",
+        "region": "lombardy"
+      },
+      "expected": {
+        "inpsEur": 1189962,
+        "eligibleIncomeEur": 70000000,
+        "cappedEligibleBaseEur": 60000000,
+        "excessAboveCapEur": 10000000,
+        "capExceeded": true,
+        "exemptAmountEur": 30000000,
+        "taxableImpatriatiEur": 40000000,
+        "irpefImpatriatiEur": 16420000,
+        "annualSavingsEur": 13650000
+      },
+      "sourceRefs": [
+        "https://www.agenziaentrate.gov.it/portale/web/guest/lavoratori-rimpatriati-che-cos-%25c3%25a8-cittadini"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 4: Above €600k cap (€700k eligible, gross €711,899.62) — Eligible €700,000.00 -> exempt capped at €300,000.00 -> €100k excess 100% taxable -> taxable €400,000.00"
+      ]
+    },
+    {
+      "id": "O05",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "it-rientro-cervelli-2026",
+      "input": {
+        "grossIncomeEur": "85000.00",
+        "workType": "employee",
+        "hasMinorChild": "false",
+        "employerRelation": "new_employer",
+        "yearsAbroadPrior": "2",
+        "region": "lombardy"
+      },
+      "expected": {
+        "eligible": false,
+        "minYearsRequired": 3,
+        "exemptRatePct": 0,
+        "exemptAmountEur": 0,
+        "taxableImpatriatiEur": 7690074,
+        "netAnnualImpatriatiEur": 4971090,
+        "annualSavingsEur": 0,
+        "fiveYearSavingsEur": 0
+      },
+      "sourceRefs": [
+        "https://www.agenziaentrate.gov.it/portale/web/guest/lavoratori-rimpatriati-che-cos-%25c3%25a8-cittadini"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 5: Ineligible (2 years abroad < 3) — Only 2 years abroad < 3 -> ineligible, €0 exempt, €0 savings"
+      ]
+    },
+    {
+      "id": "O06",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "it-rientro-cervelli-2026",
+      "input": {
+        "grossIncomeEur": "55060.02",
+        "workType": "employee",
+        "hasMinorChild": "false",
+        "employerRelation": "new_employer",
+        "yearsAbroadPrior": "2",
+        "region": "lombardy"
+      },
+      "expected": {
+        "inpsEur": 506002,
+        "eligibleIncomeEur": 5000000,
+        "taxableImpatriatiEur": 5000000,
+        "irpefImpatriatiEur": 1370000,
+        "irpefOrdinaryEur": 1370000,
+        "localTaxOrdinaryEur": 125000,
+        "netAnnualOrdinaryEur": 3505000
+      },
+      "sourceRefs": [
+        "https://www.agenziaentrate.gov.it/portale/web/guest/lavoratori-rimpatriati-che-cos-%25c3%25a8-cittadini"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 6: 2026 IRPEF 33% middle bracket exact €50,000 taxable — €28k×23% (€6,440) + €22k×33% (€7,260) = €13,700.00 (vs €14,140 under 2025 35% rate)"
+      ]
+    },
+    {
+      "id": "O07",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "it-rientro-cervelli-2026",
+      "input": {
+        "grossIncomeEur": "150000.00",
+        "workType": "freelance",
+        "hasMinorChild": "false",
+        "employerRelation": "new_employer",
+        "yearsAbroadPrior": "3",
+        "region": "lombardy"
+      },
+      "expected": {
+        "inpsEur": 3188231,
+        "eligibleIncomeEur": 11811769,
+        "exemptAmountEur": 5905885,
+        "taxableImpatriatiEur": 5905884,
+        "irpefImpatriatiEur": 1759530,
+        "netAnnualImpatriatiEur": 9904592,
+        "annualSavingsEur": 2687178
+      },
+      "sourceRefs": [
+        "https://www.agenziaentrate.gov.it/portale/web/guest/lavoratori-rimpatriati-che-cos-%25c3%25a8-cittadini"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 7: 2026 INPS Gestione Separata ceiling €122,295 (€150k freelance) — GS INPS = €122,295×26.07% = €31,882.31 (2026 ceiling), eligible €118,117.69"
+      ]
+    },
+    {
+      "id": "O08",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "it-rientro-cervelli-2026",
+      "input": {
+        "grossIncomeEur": "85000.00",
+        "workType": "employee",
+        "hasMinorChild": "false",
+        "employerRelation": "same_group_new_it",
+        "yearsAbroadPrior": "5",
+        "region": "lombardy"
+      },
+      "expected": {
+        "minYearsRequired": 6,
+        "eligible": false,
+        "exemptRatePct": 0,
+        "exemptAmountEur": 0,
+        "annualSavingsEur": 0
+      },
+      "sourceRefs": [
+        "https://www.agenziaentrate.gov.it/portale/web/guest/lavoratori-rimpatriati-che-cos-%25c3%25a8-cittadini"
+      ],
+      "derivation": [
+        "Same group new to IT: 5y abroad < 6 -> ineligible — Same group (new to IT) requires >=6 years; 5y is ineligible"
+      ]
+    },
+    {
+      "id": "O09",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "it-rientro-cervelli-2026",
+      "input": {
+        "grossIncomeEur": "85000.00",
+        "workType": "employee",
+        "hasMinorChild": "false",
+        "employerRelation": "same_group_new_it",
+        "yearsAbroadPrior": "6",
+        "region": "lombardy"
+      },
+      "expected": {
+        "minYearsRequired": 6,
+        "eligible": true,
+        "exemptRatePct": 50,
+        "exemptAmountEur": 3845037,
+        "annualSavingsEur": 1734268
+      },
+      "sourceRefs": [
+        "https://www.agenziaentrate.gov.it/portale/web/guest/lavoratori-rimpatriati-che-cos-%25c3%25a8-cittadini"
+      ],
+      "derivation": [
+        "Same group new to IT: 6y abroad -> eligible 50% — Same group (new to IT) with 6y abroad qualifies for 50%"
+      ]
+    },
+    {
+      "id": "O10",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "it-rientro-cervelli-2026",
+      "input": {
+        "grossIncomeEur": "85000.00",
+        "workType": "employee",
+        "hasMinorChild": "false",
+        "employerRelation": "same_group_prior_it",
+        "yearsAbroadPrior": "6",
+        "region": "lombardy"
+      },
+      "expected": {
+        "minYearsRequired": 7,
+        "eligible": false,
+        "exemptRatePct": 0,
+        "exemptAmountEur": 0,
+        "annualSavingsEur": 0
+      },
+      "sourceRefs": [
+        "https://www.agenziaentrate.gov.it/portale/web/guest/lavoratori-rimpatriati-che-cos-%25c3%25a8-cittadini"
+      ],
+      "derivation": [
+        "Same group prior IT: 6y abroad < 7 -> ineligible — Same group (prior IT) requires >=7 years; 6y is ineligible"
+      ]
+    },
+    {
+      "id": "O11",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "it-rientro-cervelli-2026",
+      "input": {
+        "grossIncomeEur": "85000.00",
+        "workType": "employee",
+        "hasMinorChild": "false",
+        "employerRelation": "same_group_prior_it",
+        "yearsAbroadPrior": "7",
+        "region": "lombardy"
+      },
+      "expected": {
+        "minYearsRequired": 7,
+        "eligible": true,
+        "exemptRatePct": 50,
+        "exemptAmountEur": 3845037,
+        "annualSavingsEur": 1734268
+      },
+      "sourceRefs": [
+        "https://www.agenziaentrate.gov.it/portale/web/guest/lavoratori-rimpatriati-che-cos-%25c3%25a8-cittadini"
+      ],
+      "derivation": [
+        "Same group prior IT: 7y abroad -> eligible 50% — Same group (prior IT) with 7y abroad qualifies for 50%"
+      ]
+    },
+    {
+      "id": "O12",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "it-rientro-cervelli-2026",
+      "input": {
+        "grossIncomeEur": "85000.00",
+        "workType": "employee",
+        "hasMinorChild": "true",
+        "employerRelation": "same_group_prior_it",
+        "yearsAbroadPrior": "7",
+        "region": "lombardy"
+      },
+      "expected": {
+        "minYearsRequired": 7,
+        "eligible": true,
+        "exemptRatePct": 60,
+        "exemptAmountEur": 4614044,
+        "annualSavingsEur": 2074029
+      },
+      "sourceRefs": [
+        "https://www.agenziaentrate.gov.it/portale/web/guest/lavoratori-rimpatriati-che-cos-%25c3%25a8-cittadini"
+      ],
+      "derivation": [
+        "Same group prior IT: 7y abroad + minor child -> eligible 60% — Same group (prior IT) with 7y abroad + minor child qualifies for 60%"
+      ]
+    },
+    {
+      "id": "O13",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "it-rientro-cervelli-2026",
+      "input": {
+        "grossIncomeEur": "56224.00",
+        "workType": "employee",
+        "hasMinorChild": "false",
+        "employerRelation": "new_employer",
+        "yearsAbroadPrior": "3",
+        "region": "lombardy"
+      },
+      "expected": {
+        "inpsEur": 516699,
+        "eligibleIncomeEur": 5105701,
+        "exemptAmountEur": 2552851,
+        "taxableImpatriatiEur": 2552850,
+        "irpefImpatriatiEur": 373532,
+        "netAnnualImpatriatiEur": 4668348,
+        "annualSavingsEur": 1105741
+      },
+      "sourceRefs": [
+        "https://www.agenziaentrate.gov.it/portale/web/guest/lavoratori-rimpatriati-che-cos-%25c3%25a8-cittadini"
+      ],
+      "derivation": [
+        "2026 INPS employee Tier-1 exact boundary €56,224.00 — €56,224.00 × 9.19% = €5,166.99 exactly at 2026 Tier-1 boundary"
+      ]
+    },
+    {
+      "id": "O14",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "it-rientro-cervelli-2026",
+      "input": {
+        "grossIncomeEur": "56225.00",
+        "workType": "employee",
+        "hasMinorChild": "false",
+        "employerRelation": "new_employer",
+        "yearsAbroadPrior": "3",
+        "region": "lombardy"
+      },
+      "expected": {
+        "inpsEur": 516709,
+        "eligibleIncomeEur": 5105791,
+        "irpefImpatriatiEur": 373546,
+        "netAnnualImpatriatiEur": 4668423
+      },
+      "sourceRefs": [
+        "https://www.agenziaentrate.gov.it/portale/web/guest/lavoratori-rimpatriati-che-cos-%25c3%25a8-cittadini"
+      ],
+      "derivation": [
+        "2026 INPS employee €1 above Tier-1 (€56,225.00) — €56,224×9.19% + €1×10.19% = €5,166.99 + €0.10 = €5,167.09"
+      ]
+    },
+    {
+      "id": "O15",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "it-rientro-cervelli-2026",
+      "input": {
+        "grossIncomeEur": "122295.00",
+        "workType": "employee",
+        "hasMinorChild": "false",
+        "employerRelation": "new_employer",
+        "yearsAbroadPrior": "3",
+        "region": "lombardy"
+      },
+      "expected": {
+        "inpsEur": 1189962,
+        "eligibleIncomeEur": 11039538,
+        "exemptAmountEur": 5519769,
+        "taxableImpatriatiEur": 5519769,
+        "irpefImpatriatiEur": 1593501,
+        "netAnnualImpatriatiEur": 9308043,
+        "annualSavingsEur": 2511494
+      },
+      "sourceRefs": [
+        "https://www.agenziaentrate.gov.it/portale/web/guest/lavoratori-rimpatriati-che-cos-%25c3%25a8-cittadini"
+      ],
+      "derivation": [
+        "2026 INPS employee exact massimale €122,295.00 — Employee INPS hits 2026 massimale €11,899.62 at €122,295.00"
+      ]
+    },
+    {
+      "id": "O16",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "it-rientro-cervelli-2026",
+      "input": {
+        "grossIncomeEur": "122296.00",
+        "workType": "employee",
+        "hasMinorChild": "false",
+        "employerRelation": "new_employer",
+        "yearsAbroadPrior": "3",
+        "region": "lombardy"
+      },
+      "expected": {
+        "inpsEur": 1189962,
+        "eligibleIncomeEur": 11039638,
+        "irpefImpatriatiEur": 1593522,
+        "netAnnualImpatriatiEur": 9308121
+      },
+      "sourceRefs": [
+        "https://www.agenziaentrate.gov.it/portale/web/guest/lavoratori-rimpatriati-che-cos-%25c3%25a8-cittadini"
+      ],
+      "derivation": [
+        "2026 INPS employee €1 above massimale (€122,296.00) — Employee INPS remains capped at €11,899.62 above €122,295.00"
+      ]
+    },
+    {
+      "id": "O17",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "it-rientro-cervelli-2026",
+      "input": {
+        "grossIncomeEur": "122295.00",
+        "workType": "freelance",
+        "hasMinorChild": "false",
+        "employerRelation": "new_employer",
+        "yearsAbroadPrior": "3",
+        "region": "lombardy"
+      },
+      "expected": {
+        "inpsEur": 3188231,
+        "eligibleIncomeEur": 9041269,
+        "exemptAmountEur": 4520635,
+        "taxableImpatriatiEur": 4520634,
+        "irpefImpatriatiEur": 1200914,
+        "netAnnualImpatriatiEur": 7727339,
+        "annualSavingsEur": 2019848
+      },
+      "sourceRefs": [
+        "https://www.agenziaentrate.gov.it/portale/web/guest/lavoratori-rimpatriati-che-cos-%25c3%25a8-cittadini"
+      ],
+      "derivation": [
+        "2026 INPS Gestione Separata exact massimale €122,295.00 — Freelance GS INPS hits 2026 cap €31,882.31 at €122,295.00"
+      ]
+    },
+    {
+      "id": "O18",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "it-rientro-cervelli-2026",
+      "input": {
+        "grossIncomeEur": "122296.00",
+        "workType": "freelance",
+        "hasMinorChild": "false",
+        "employerRelation": "new_employer",
+        "yearsAbroadPrior": "3",
+        "region": "lombardy"
+      },
+      "expected": {
+        "inpsEur": 3188231,
+        "eligibleIncomeEur": 9041369,
+        "irpefImpatriatiEur": 1200932,
+        "netAnnualImpatriatiEur": 7727420
+      },
+      "sourceRefs": [
+        "https://www.agenziaentrate.gov.it/portale/web/guest/lavoratori-rimpatriati-che-cos-%25c3%25a8-cittadini"
+      ],
+      "derivation": [
+        "2026 INPS Gestione Separata €1 above massimale (€122,296.00) — Freelance GS INPS stays capped at €31,882.31 above €122,295.00"
+      ]
+    },
+    {
+      "id": "O19",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "it-rientro-cervelli-2026",
+      "input": {
+        "grossIncomeEur": "80000.00",
+        "workType": "freelance",
+        "hasMinorChild": "false",
+        "employerRelation": "new_employer",
+        "yearsAbroadPrior": "3",
+        "region": "lazio"
+      },
+      "expected": {
+        "inpsEur": 2085600,
+        "eligibleIncomeEur": 5914400,
+        "exemptAmountEur": 2957200,
+        "taxableImpatriatiEur": 2957200,
+        "irpefImpatriatiEur": 649449,
+        "localTaxImpatriatiEur": 124202,
+        "netAnnualImpatriatiEur": 5140749,
+        "annualSavingsEur": 1237946
+      },
+      "sourceRefs": [
+        "https://www.agenziaentrate.gov.it/portale/web/guest/lavoratori-rimpatriati-che-cos-%25c3%25a8-cittadini"
+      ],
+      "derivation": [
+        "Freelance €80,000 standard 50% Lazio (4.20% local) — Freelance €80k: INPS €20,856, Lazio 4.20% local tax"
+      ]
+    },
+    {
+      "id": "O20",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "it-rientro-cervelli-2026",
+      "input": {
+        "grossIncomeEur": "80000.00",
+        "workType": "freelance",
+        "hasMinorChild": "true",
+        "employerRelation": "new_employer",
+        "yearsAbroadPrior": "3",
+        "region": "avg"
+      },
+      "expected": {
+        "inpsEur": 2085600,
+        "eligibleIncomeEur": 5914400,
+        "exemptAmountEur": 3548640,
+        "taxableImpatriatiEur": 2365760,
+        "irpefImpatriatiEur": 479361,
+        "localTaxImpatriatiEur": 52047,
+        "netAnnualImpatriatiEur": 5382992,
+        "annualSavingsEur": 1361901
+      },
+      "sourceRefs": [
+        "https://www.agenziaentrate.gov.it/portale/web/guest/lavoratori-rimpatriati-che-cos-%25c3%25a8-cittadini"
+      ],
+      "derivation": [
+        "Freelance €80,000 minor child 60% Italy Avg (2.20% local) — Freelance €80k minor child 60%, avg 2.20% local tax"
+      ]
+    },
+    {
+      "id": "O21",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "it-rientro-cervelli-2026",
+      "input": {
+        "grossIncomeEur": "611899.61",
+        "workType": "employee",
+        "hasMinorChild": "false",
+        "employerRelation": "new_employer",
+        "yearsAbroadPrior": "4",
+        "region": "lombardy"
+      },
+      "expected": {
+        "eligibleIncomeEur": 59999999,
+        "capExceeded": false,
+        "excessAboveCapEur": 0,
+        "exemptAmountEur": 30000000,
+        "taxableImpatriatiEur": 29999999
+      },
+      "sourceRefs": [
+        "https://www.agenziaentrate.gov.it/portale/web/guest/lavoratori-rimpatriati-che-cos-%25c3%25a8-cittadini"
+      ],
+      "derivation": [
+        "1 cent below €600k cap (gross €611,899.61) — €599,999.99 eligible -> capExceeded=false, 50% rounded HALF_UP = €300,000.00"
+      ]
+    },
+    {
+      "id": "O22",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "it-rientro-cervelli-2026",
+      "input": {
+        "grossIncomeEur": "611899.63",
+        "workType": "employee",
+        "hasMinorChild": "false",
+        "employerRelation": "new_employer",
+        "yearsAbroadPrior": "4",
+        "region": "lombardy"
+      },
+      "expected": {
+        "eligibleIncomeEur": 60000001,
+        "capExceeded": true,
+        "excessAboveCapEur": 1,
+        "exemptAmountEur": 30000000,
+        "taxableImpatriatiEur": 30000001
+      },
+      "sourceRefs": [
+        "https://www.agenziaentrate.gov.it/portale/web/guest/lavoratori-rimpatriati-che-cos-%25c3%25a8-cittadini"
+      ],
+      "derivation": [
+        "1 cent above €600k cap (gross €611,899.63) — €600,000.01 eligible -> capExceeded=true, excess €0.01"
+      ]
+    },
+    {
+      "id": "O23",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "it-rientro-cervelli-2026",
+      "input": {
+        "grossIncomeEur": "711899.62",
+        "workType": "employee",
+        "hasMinorChild": "true",
+        "employerRelation": "new_employer",
+        "yearsAbroadPrior": "4",
+        "region": "lombardy"
+      },
+      "expected": {
+        "eligibleIncomeEur": 70000000,
+        "capExceeded": true,
+        "exemptRatePct": 60,
+        "exemptAmountEur": 36000000,
+        "taxableImpatriatiEur": 34000000,
+        "irpefImpatriatiEur": 13840000,
+        "annualSavingsEur": 16380000
+      },
+      "sourceRefs": [
+        "https://www.agenziaentrate.gov.it/portale/web/guest/lavoratori-rimpatriati-che-cos-%25c3%25a8-cittadini"
+      ],
+      "derivation": [
+        "Above €600k cap with minor child 60% (€700k eligible) — 60% of €600k cap = €360,000.00 max exempt; €100k excess 100% taxable -> €340k taxable"
+      ]
+    },
+    {
+      "id": "O24",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "it-rientro-cervelli-2026",
+      "input": {
+        "grossIncomeEur": "631882.31",
+        "workType": "freelance",
+        "hasMinorChild": "false",
+        "employerRelation": "new_employer",
+        "yearsAbroadPrior": "4",
+        "region": "lombardy"
+      },
+      "expected": {
+        "inpsEur": 3188231,
+        "eligibleIncomeEur": 60000000,
+        "capExceeded": false,
+        "exemptAmountEur": 30000000,
+        "taxableImpatriatiEur": 30000000,
+        "annualSavingsEur": 13650000
+      },
+      "sourceRefs": [
+        "https://www.agenziaentrate.gov.it/portale/web/guest/lavoratori-rimpatriati-che-cos-%25c3%25a8-cittadini"
+      ],
+      "derivation": [
+        "Freelance exact €600k eligible cap (gross €631,882.31) — Freelance gross €631,882.31 - INPS €31,882.31 = €600,000.00 exact cap"
+      ]
+    },
+    {
+      "id": "O25",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "it-rientro-cervelli-2026",
+      "input": {
+        "grossIncomeEur": "731882.31",
+        "workType": "freelance",
+        "hasMinorChild": "true",
+        "employerRelation": "new_employer",
+        "yearsAbroadPrior": "4",
+        "region": "lombardy"
+      },
+      "expected": {
+        "inpsEur": 3188231,
+        "eligibleIncomeEur": 70000000,
+        "capExceeded": true,
+        "exemptAmountEur": 36000000,
+        "taxableImpatriatiEur": 34000000,
+        "annualSavingsEur": 16380000
+      },
+      "sourceRefs": [
+        "https://www.agenziaentrate.gov.it/portale/web/guest/lavoratori-rimpatriati-che-cos-%25c3%25a8-cittadini"
+      ],
+      "derivation": [
+        "Freelance above €600k cap + minor child (€700k eligible) — Freelance €700k eligible with 60% minor child: €360k exempt, €340k taxable"
+      ]
+    },
+    {
+      "id": "O26",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "it-rientro-cervelli-2026",
+      "input": {
+        "grossIncomeEur": "0.00",
+        "workType": "employee",
+        "hasMinorChild": "false",
+        "employerRelation": "new_employer",
+        "yearsAbroadPrior": "3",
+        "region": "lombardy"
+      },
+      "expected": {
+        "inpsEur": 0,
+        "eligibleIncomeEur": 0,
+        "exemptAmountEur": 0,
+        "irpefImpatriatiEur": 0,
+        "localTaxImpatriatiEur": 0,
+        "netAnnualImpatriatiEur": 0,
+        "effectiveRateImpatriatiBps": 0,
+        "annualSavingsEur": 0
+      },
+      "sourceRefs": [
+        "https://www.agenziaentrate.gov.it/portale/web/guest/lavoratori-rimpatriati-che-cos-%25c3%25a8-cittadini"
+      ],
+      "derivation": [
+        "Zero gross income €0.00 — Zero income yields €0 across all taxes, net income, and savings"
+      ]
+    },
+    {
+      "id": "O27",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "it-rientro-cervelli-2026",
+      "input": {
+        "grossIncomeEur": "15000.00",
+        "workType": "employee",
+        "hasMinorChild": "false",
+        "employerRelation": "new_employer",
+        "yearsAbroadPrior": "3",
+        "region": "lombardy"
+      },
+      "expected": {
+        "inpsEur": 137850,
+        "eligibleIncomeEur": 1362150,
+        "taxableImpatriatiEur": 681075,
+        "irpefImpatriatiEur": 0,
+        "localTaxImpatriatiEur": 0,
+        "netAnnualImpatriatiEur": 1362150,
+        "irpefOrdinaryEur": 117795,
+        "annualSavingsEur": 151849
+      },
+      "sourceRefs": [
+        "https://www.agenziaentrate.gov.it/portale/web/guest/lavoratori-rimpatriati-che-cos-%25c3%25a8-cittadini"
+      ],
+      "derivation": [
+        "Low employee income €15,000 (Art. 13 wipes out IRPEF & addizionali) — Impatriati taxable €6,810.75 -> gross IRPEF €1,566.47 <= Art. 13 €1,955 -> €0 IRPEF & €0 local tax"
+      ]
+    },
+    {
+      "id": "O28",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "it-rientro-cervelli-2026",
+      "input": {
+        "grossIncomeEur": "10000.00",
+        "workType": "freelance",
+        "hasMinorChild": "false",
+        "employerRelation": "new_employer",
+        "yearsAbroadPrior": "3",
+        "region": "lombardy"
+      },
+      "expected": {
+        "inpsEur": 260700,
+        "eligibleIncomeEur": 739300,
+        "taxableImpatriatiEur": 369650,
+        "irpefImpatriatiEur": 0,
+        "localTaxImpatriatiEur": 0,
+        "netAnnualImpatriatiEur": 739300,
+        "irpefOrdinaryEur": 49975,
+        "annualSavingsEur": 68458
+      },
+      "sourceRefs": [
+        "https://www.agenziaentrate.gov.it/portale/web/guest/lavoratori-rimpatriati-che-cos-%25c3%25a8-cittadini"
+      ],
+      "derivation": [
+        "Low freelance income €10,000 (Art. 13 wipes out IRPEF & addizionali) — Freelance taxable €3,696.50 -> gross IRPEF €850.20 <= Art. 13 €1,265 -> €0 IRPEF & €0 local tax"
+      ]
+    },
+    {
+      "id": "O29",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "it-rientro-cervelli-2026",
+      "input": {
+        "grossIncomeEur": "85000.00",
+        "workType": "employee",
+        "hasMinorChild": "false",
+        "employerRelation": "new_employer",
+        "yearsAbroadPrior": "3",
+        "region": "lazio"
+      },
+      "expected": {
+        "irpefImpatriatiEur": 888590,
+        "localTaxImpatriatiEur": 161492,
+        "totalTaxImpatriatiEur": 1050082,
+        "netAnnualImpatriatiEur": 6639992,
+        "annualSavingsEur": 1799633
+      },
+      "sourceRefs": [
+        "https://www.agenziaentrate.gov.it/portale/web/guest/lavoratori-rimpatriati-che-cos-%25c3%25a8-cittadini"
+      ],
+      "derivation": [
+        "Employee €85,000 Lazio (4.20% local tax) — Lazio 4.20% local surcharge increases Impatriati savings to €17,996.33/yr"
+      ]
+    },
+    {
+      "id": "O30",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "it-rientro-cervelli-2026",
+      "input": {
+        "grossIncomeEur": "85000.00",
+        "workType": "employee",
+        "hasMinorChild": "false",
+        "employerRelation": "new_employer",
+        "yearsAbroadPrior": "3",
+        "region": "avg"
+      },
+      "expected": {
+        "irpefImpatriatiEur": 888590,
+        "localTaxImpatriatiEur": 84591,
+        "totalTaxImpatriatiEur": 973181,
+        "netAnnualImpatriatiEur": 6716893,
+        "annualSavingsEur": 1722733
+      },
+      "sourceRefs": [
+        "https://www.agenziaentrate.gov.it/portale/web/guest/lavoratori-rimpatriati-che-cos-%25c3%25a8-cittadini"
+      ],
+      "derivation": [
+        "Employee €85,000 Italy average (2.20% local tax) — Italy avg 2.20% local surcharge yields €67,168.93 net and €17,227.33/yr savings"
+      ]
+    },
+    {
+      "id": "O31",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "it-rientro-cervelli-2026",
+      "input": {
+        "grossIncomeEur": "120000.00",
+        "workType": "employee",
+        "hasMinorChild": "true",
+        "employerRelation": "new_employer",
+        "yearsAbroadPrior": "4",
+        "region": "lombardy"
+      },
+      "expected": {
+        "inpsEur": 1166576,
+        "eligibleIncomeEur": 10833424,
+        "exemptAmountEur": 6500054,
+        "taxableImpatriatiEur": 4333370,
+        "irpefImpatriatiEur": 1092136,
+        "localTaxImpatriatiEur": 108334,
+        "netAnnualImpatriatiEur": 9632954,
+        "annualSavingsEur": 2948738,
+        "fiveYearSavingsEur": 14743690
+      },
+      "sourceRefs": [
+        "https://www.agenziaentrate.gov.it/portale/web/guest/lavoratori-rimpatriati-che-cos-%25c3%25a8-cittadini"
+      ],
+      "derivation": [
+        "Preset minorChild120k: Employee €120k, minor child, 4y abroad, Lombardy — €120k minor child 60% -> taxable €43,333.70 (in 33% 2026 IRPEF tier), €29,487.38/yr saved"
+      ]
+    },
+    {
+      "id": "O32",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "it-rientro-cervelli-2026",
+      "input": {
+        "grossIncomeEur": "700000.00",
+        "workType": "employee",
+        "hasMinorChild": "false",
+        "employerRelation": "same_group_new_it",
+        "yearsAbroadPrior": "6",
+        "region": "lombardy"
+      },
+      "expected": {
+        "inpsEur": 1189962,
+        "eligibleIncomeEur": 68810038,
+        "capExceeded": true,
+        "excessAboveCapEur": 8810038,
+        "exemptAmountEur": 30000000,
+        "taxableImpatriatiEur": 38810038,
+        "netAnnualImpatriatiEur": 51931471,
+        "annualSavingsEur": 13650000,
+        "fiveYearSavingsEur": 68250000
+      },
+      "sourceRefs": [
+        "https://www.agenziaentrate.gov.it/portale/web/guest/lavoratori-rimpatriati-che-cos-%25c3%25a8-cittadini"
+      ],
+      "derivation": [
+        "Preset aboveCap700k: Employee €700k, same_group_new_it, 6y abroad — €700k gross -> eligible €688,100.38 -> capped €300k exempt -> €136,500/yr savings"
+      ]
+    },
+    {
+      "id": "O33",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "it-rientro-cervelli-2026",
+      "input": {
+        "grossIncomeEur": "1000000.00",
+        "workType": "employee",
+        "hasMinorChild": "true",
+        "employerRelation": "new_employer",
+        "yearsAbroadPrior": "10",
+        "region": "lazio"
+      },
+      "expected": {
+        "inpsEur": 1189962,
+        "eligibleIncomeEur": 98810038,
+        "capExceeded": true,
+        "exemptAmountEur": 36000000,
+        "taxableImpatriatiEur": 62810038,
+        "netAnnualImpatriatiEur": 69943700,
+        "annualSavingsEur": 16992000,
+        "fiveYearSavingsEur": 84960000
+      },
+      "sourceRefs": [
+        "https://www.agenziaentrate.gov.it/portale/web/guest/lavoratori-rimpatriati-che-cos-%25c3%25a8-cittadini"
+      ],
+      "derivation": [
+        "High earner €1,000,000 employee, minor child, Lazio — €1M gross, 60% on €600k cap = €360k exempt; Lazio savings = €169,920/yr"
+      ]
+    },
+    {
+      "id": "O34",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-12-31",
+      "ruleVersion": "it-rientro-cervelli-2026",
+      "input": {
+        "grossIncomeEur": "100000.00",
+        "workType": "employee",
+        "hasMinorChild": "false",
+        "employerRelation": "new_employer",
+        "yearsAbroadPrior": "5",
+        "region": "lombardy"
+      },
+      "expected": {
+        "inpsEur": 962776,
+        "eligibleIncomeEur": 9037224,
+        "exemptAmountEur": 4518612,
+        "taxableImpatriatiEur": 4518612,
+        "irpefImpatriatiEur": 1169349,
+        "localTaxImpatriatiEur": 112965,
+        "netAnnualImpatriatiEur": 7754910,
+        "annualSavingsEur": 2049623,
+        "fiveYearSavingsEur": 10248115
+      },
+      "sourceRefs": [
+        "https://www.agenziaentrate.gov.it/portale/web/guest/lavoratori-rimpatriati-che-cos-%25c3%25a8-cittadini"
+      ],
+      "derivation": [
+        "End-of-year 2026-12-31 evaluation date: Employee €100k, 5y abroad — Valid on 2026-12-31: €100k gross -> €77,549.10 net, €20,496.23/yr saved"
+      ]
+    }
+  ]
+}
