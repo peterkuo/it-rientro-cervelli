@@ -10,7 +10,7 @@
   <meta property="og:title" content="Regime Impatriati 2026 (Italia)">
   <meta property="og:description" content="Calcolatore offline Regime Impatriati 2026: esenzione IRPEF 50%/60%, tetto €600.000, scaglioni IRPEF 2026 (33%) e massimali INPS 2026.">
   <title>Regime Impatriati 2026 (Italia)</title>
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ygKk0kfOO4kMb8Lrw1f1tyJwpFjssZFhUEyEz9ff7rY=' 'sha256-vFZdeWCpSEb3p9y/DOQa1npBvUgfFvVV7/0nXrZKXaM=' 'sha256-U7ua/l4b+vHYZNe3eYLVJKaG3QQRcmJ9ae159QWpm/A=' 'sha256-kbJT3jS6JZfoYqIceQNxvaJZbDXIPieonQOqI9PDEHU=' 'sha256-AVqQhOeMwH4Las7kWVSSlX4cxCRliUs/Rxxiod5A8rs=' 'sha256-0EDb8pt9PUPpFHhNzf4pRWs8bd+n6iqTu+eQ4kgwtug=' 'sha256-TtNSTkF96Iadg5ZFPxlGofk/FNZhsZo/aNe5a8ISGpA='; style-src 'sha256-gCnATqvm3CpBegU66B3JBERy8YM8UiOJ0NGTsKwQbKY='; img-src 'self' data:; font-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2nZo/F03oOyroxZzVbhkbNLxnE6PJE+xiRUr5cMzcX4=' 'sha256-gLZJprCJRnpG5YntqesXTTMnMHq2HlIaOu59uqOnNnU=' 'sha256-U7ua/l4b+vHYZNe3eYLVJKaG3QQRcmJ9ae159QWpm/A=' 'sha256-kbJT3jS6JZfoYqIceQNxvaJZbDXIPieonQOqI9PDEHU=' 'sha256-AVqQhOeMwH4Las7kWVSSlX4cxCRliUs/Rxxiod5A8rs=' 'sha256-0EDb8pt9PUPpFHhNzf4pRWs8bd+n6iqTu+eQ4kgwtug=' 'sha256-pdalrbRqoeK/ZEvVzdIh5TSFmObcuCf7akiY0p//OJc='; style-src 'sha256-gCnATqvm3CpBegU66B3JBERy8YM8UiOJ0NGTsKwQbKY='; img-src 'self' data:; font-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="robots" content="noindex">
   <style>
 :root {
@@ -641,9 +641,10 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.</pre></details> · <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer">webApps</a></p>
     <p data-text="fixedVersion"></p>
-  </dialog>
+    <p class="help-share-row"><button type="button" id="helpShareApp" class="help-share-app" data-text="shareApp">Share this app</button></p>
+</dialog>
 <script>
-const RELEASE = 'v003';
+const RELEASE = 'v004';
 </script>
 <script>
 'use strict';
@@ -745,7 +746,8 @@ const messages = {
     clearCorruptOnly: 'Cancella solo dati corrotti',
     resetInputsToo: 'Cancella e ripristina campi',
     clearFailedNotice: 'Impossibile cancellare i dati salvati — riprova.',
-    retryClear: 'Riprova'
+    retryClear: 'Riprova',
+    shareApp: "Condividi questa app"
   },
   en: {
     title: 'IT Impatriati Tax Regime 2026 (Italy)',
@@ -843,7 +845,8 @@ const messages = {
     clearCorruptOnly: 'Clear corrupt data only',
     resetInputsToo: 'Clear & reset inputs',
     clearFailedNotice: 'Failed to clear browser storage — retry.',
-    retryClear: 'Retry clear'
+    retryClear: 'Retry clear',
+    shareApp: "Share this app"
   },
   'zh-TW': {
     title: '義大利海歸人才減稅試算 2026 (Impatriati)',
@@ -941,7 +944,8 @@ const messages = {
     clearCorruptOnly: '僅清除損毀資料',
     resetInputsToo: '清除並重設欄位',
     clearFailedNotice: '清除瀏覽器儲存資料失敗 — 請重試。',
-    retryClear: '重試清除'
+    retryClear: '重試清除',
+    shareApp: "分享這個 App"
   }
 };
 
@@ -9209,6 +9213,20 @@ function mountCalculatorWorkbench(config) {
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
+})();
+
+;(() => {
+  const b = typeof document !== 'undefined' && document.getElementById('helpShareApp');
+  if (!b || b.dataset.boundShareApp) return;
+  b.dataset.boundShareApp = '1';
+  b.addEventListener('click', async () => {
+    const u = (location.protocol === 'http:' || location.protocol === 'https:') ? (location.origin + location.pathname) : location.href;
+    const title = document.title || '';
+    try {
+      if (navigator.share) { await navigator.share({ title, url: u }); return; }
+    } catch (e) { if (e && e.name === 'AbortError') return; }
+    try { await navigator.clipboard.writeText(u); } catch { window.prompt('URL', u); }
+  });
 })();
 </script>
 </body>
